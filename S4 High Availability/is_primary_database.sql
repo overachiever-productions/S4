@@ -77,32 +77,6 @@ AS
 		IF @description = 'PRINCIPAL'
 			RETURN 1;
 
-		-- if no matches, return 0
-		RETURN 0;
-	END;
-GO
-
---##CONDITIONAL_VERSION(> 10.5) 
-
-ALTER FUNCTION dbo.is_primary_database(@DatabaseName sysname)
-RETURNS bit
-AS
-	-- {{##COPYRIGHT}}
-
-	BEGIN 
-		DECLARE @description sysname;
-				
-		-- Check for Mirrored Status First: 
-		SELECT 
-			@description = mirroring_role_desc
-		FROM 
-			sys.database_mirroring 
-		WHERE
-			database_id = DB_ID(@DatabaseName);
-	
-		IF @description = 'PRINCIPAL'
-			RETURN 1;
-
 		-- Check for AG''d state:
 		SELECT 
 			@description = 	hars.role_desc

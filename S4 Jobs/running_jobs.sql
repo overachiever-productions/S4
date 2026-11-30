@@ -33,8 +33,6 @@ IF OBJECT_ID('dbo.[running_jobs]','P') IS NOT NULL
 	DROP PROC dbo.[running_jobs];
 GO
 
---##CONDITIONAL_SUPPORT(> 10.5)
-
 CREATE PROC dbo.[running_jobs]
 	@start								datetime				= NULL, 
 	@end								datetime				= NULL, 
