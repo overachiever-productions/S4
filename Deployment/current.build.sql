@@ -1299,8 +1299,8 @@ END;
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 5. Update version_history with details about current version (i.e., if we got this far, the deployment is successful). 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-DECLARE @CurrentVersion varchar(20) = N'##{{S4version}}';
-DECLARE @VersionDescription nvarchar(200) = N'##{{S4version_summary}}';
+DECLARE @CurrentVersion varchar(20) = N'{{##VERSION}}';
+DECLARE @VersionDescription nvarchar(200) = N'{{##SUMMARY}}';
 DECLARE @InstallType nvarchar(20) = N'Install. ';
 
 IF EXISTS (SELECT NULL FROM dbo.[version_history] WHERE CAST(LEFT(version_number, 3) AS decimal(3,1)) >= 4)
