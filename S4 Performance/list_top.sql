@@ -15,7 +15,7 @@ CREATE PROC dbo.[list_top]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	SET @TopRequests = ISNULL(@TopRequests, 20);
 	
 	SELECT

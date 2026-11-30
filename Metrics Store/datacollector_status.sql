@@ -25,7 +25,7 @@ CREATE PROC dbo.[datacollector_status]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @outcome int;
 	EXEC @outcome = dbo.verify_datacollector_permissions;

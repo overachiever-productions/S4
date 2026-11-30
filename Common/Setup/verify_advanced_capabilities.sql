@@ -15,7 +15,7 @@ CREATE PROC dbo.verify_advanced_capabilities
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	DECLARE @xpCmdShellInUse bit;
 	DECLARE @advancedS4 bit;

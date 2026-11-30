@@ -18,7 +18,7 @@ RETURNS datetime
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	

@@ -24,7 +24,7 @@ CREATE PROC dbo.[inserlect_cache]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	IF NOT EXISTS (SELECT NULL FROM [tempdb].sys.[objects] WHERE [name] LIKE N'%##admindb_vector_cache%') BEGIN
 		CREATE TABLE ##admindb_vector_cache (

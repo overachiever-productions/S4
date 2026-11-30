@@ -19,7 +19,7 @@ CREATE PROC dbo.[jobstep_body_alter]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	/* Verify that Job + Step Exist */
 	DECLARE @jobID uniqueidentifier;

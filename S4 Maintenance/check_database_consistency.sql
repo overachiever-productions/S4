@@ -63,7 +63,7 @@ CREATE PROC dbo.[check_database_consistency]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	IF @MaxDOP <= 0 SET @MaxDOP = NULL;
 

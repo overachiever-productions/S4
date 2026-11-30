@@ -104,7 +104,7 @@ AS
 	SET NOCOUNT ON; 
 	SET ANSI_WARNINGS OFF;  -- for NULL/aggregates
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     -----------------------------------------------------------------------------
     -- Dependencies Validation:

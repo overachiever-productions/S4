@@ -44,7 +44,7 @@ CREATE PROC dbo.[add_synchronization_partner]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @ServerNames = NULLIF(@ServerNames, N'');
 

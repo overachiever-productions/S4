@@ -61,7 +61,7 @@ GO
 CREATE FUNCTION dbo.is_primary_database(@DatabaseName sysname)
 RETURNS bit
 AS
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	BEGIN 
 		DECLARE @description sysname;
@@ -87,7 +87,7 @@ GO
 ALTER FUNCTION dbo.is_primary_database(@DatabaseName sysname)
 RETURNS bit
 AS
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	BEGIN 
 		DECLARE @description sysname;

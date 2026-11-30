@@ -17,7 +17,7 @@ CREATE PROC dbo.[eventstore_etl_captured_plan_costs]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @SessionName = ISNULL(NULLIF(@SessionName, N''), N'capture_plan_costs');
 	SET @EventStoreTarget = ISNULL(NULLIF(@EventStoreTarget, N''), N'admindb.dbo.eventstore_plan_costs');

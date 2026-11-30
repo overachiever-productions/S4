@@ -38,7 +38,7 @@ CREATE PROC dbo.[project_query_to_table_definition]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @Params = NULLIF(@Params, N'');
 

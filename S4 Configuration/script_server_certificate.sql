@@ -16,7 +16,7 @@ CREATE PROC dbo.[script_server_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @private_key_password = NULLIF(@private_key_password, N'');
 

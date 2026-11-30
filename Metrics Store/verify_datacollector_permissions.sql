@@ -15,7 +15,7 @@ CREATE PROC dbo.[verify_datacollector_permissions]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	IF EXISTS (SELECT NULL FROM [dbo].[settings] WHERE [setting_key] = N'data_collector_perms_set' AND [setting_value] = N'1') BEGIN
 		RETURN 0;

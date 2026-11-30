@@ -16,7 +16,7 @@ CREATE PROC dbo.[count_rows]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @targetObjectID int; 

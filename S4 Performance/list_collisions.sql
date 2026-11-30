@@ -30,7 +30,7 @@ CREATE PROC dbo.[list_collisions]
 AS 
 	SET NOCOUNT ON;
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	IF NULLIF(@TargetDatabases, N'') IS NULL
 		SET @TargetDatabases = N'{ALL}';

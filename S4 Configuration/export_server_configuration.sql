@@ -28,7 +28,7 @@ CREATE PROC dbo.export_server_configuration
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:

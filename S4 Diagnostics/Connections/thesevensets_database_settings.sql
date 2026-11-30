@@ -17,7 +17,7 @@ CREATE PROC dbo.[thesevensets_database_settings]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{ALL}');
 	SET @verbose = ISNULL(@verbose, 1);

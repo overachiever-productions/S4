@@ -68,7 +68,7 @@ CREATE PROC dbo.configure_database_mail
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 
 	SET @SmptUserName = NULLIF(@SmptUserName, N'');

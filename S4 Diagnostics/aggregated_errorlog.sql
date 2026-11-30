@@ -20,7 +20,7 @@ CREATE PROC dbo.[aggregated_errorlog]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @top = ISNULL(@top, 100);
 

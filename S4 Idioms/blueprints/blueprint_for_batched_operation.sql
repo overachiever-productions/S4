@@ -68,7 +68,7 @@ CREATE PROC dbo.[blueprint_for_batched_operation]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	------------------------------------------------------------------------------------------------------------------------------
 	-- Validate Inputs:

@@ -37,7 +37,7 @@ CREATE PROC dbo.[system_disks]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	--SET @disks = ISNULL(NULLIF(@disks, N''), N'{ALL}');
 

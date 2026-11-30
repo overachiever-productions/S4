@@ -19,7 +19,7 @@ CREATE FUNCTION dbo.[format_operation_xml] (@Command nvarchar(MAX), @ExecutionTy
 RETURNS nvarchar(MAX)
 AS
     
-    -- {copyright}
+    -- {{##COPYRIGHT}}
     
     BEGIN; 
     	

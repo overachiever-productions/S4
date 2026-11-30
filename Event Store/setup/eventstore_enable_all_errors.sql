@@ -29,7 +29,7 @@ CREATE PROC dbo.[eventstore_enable_all_errors]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @eventStoreKey sysname = N'ALL_ERRORS';
 

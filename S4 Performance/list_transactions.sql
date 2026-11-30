@@ -44,7 +44,7 @@ CREATE PROC dbo.list_transactions
 AS
 	SET NOCOUNT ON;
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	CREATE TABLE #core (
 		[row_number] int IDENTITY(1,1) NOT NULL,

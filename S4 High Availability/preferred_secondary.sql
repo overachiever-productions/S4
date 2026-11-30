@@ -22,7 +22,7 @@ RETURNS sysname
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	

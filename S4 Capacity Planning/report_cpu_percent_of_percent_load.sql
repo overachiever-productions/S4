@@ -26,7 +26,7 @@ CREATE PROC dbo.[report_cpu_percent_of_percent_load]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	DECLARE @normalizedName sysname; 
 	DECLARE @targetObjectID int; 

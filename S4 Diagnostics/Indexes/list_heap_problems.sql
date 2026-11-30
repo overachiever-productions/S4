@@ -18,7 +18,7 @@ AS
 
 	SET @PageUsagePercentBelowThreshold = ISNULL(@PageUsagePercentBelowThreshold, 20.0);
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	CREATE TABLE #sizes (
 		[object_id] int NOT NULL, 

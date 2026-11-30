@@ -22,7 +22,7 @@ CREATE PROC dbo.[extract_code_context]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 	SET @TargetPattern = NULLIF(@TargetPattern, N'');
 	SET @BeforeAndAfterLines = ISNULL(@BeforeAndAfterLines, 10);		

@@ -83,7 +83,7 @@ CREATE PROC dbo.shrink_logfiles
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	-----------------------------------------------------------------------------
 	-- Validate Dependencies:

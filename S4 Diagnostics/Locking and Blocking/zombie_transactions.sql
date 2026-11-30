@@ -67,7 +67,7 @@ CREATE PROC dbo.[zombie_transactions]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @idle_threshold = ISNULL(NULLIF(@idle_threshold, N''), N'90 seconds');
 	SET @sort = UPPER(ISNULL(NULLIF(@sort, N''), N'IDLE_TIME'));

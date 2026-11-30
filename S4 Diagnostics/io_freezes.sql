@@ -28,7 +28,7 @@ CREATE PROC dbo.[io_freezes]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @start = ISNULL(@start, DATEADD(DAY, -14, GETDATE()));
 	SET @end = ISNULL(@end, GETDATE());

@@ -28,7 +28,7 @@ GO
 CREATE FUNCTION dbo.count_matches(@input nvarchar(MAX), @pattern sysname) 
 RETURNS int 
 AS 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	BEGIN 
 		DECLARE @output int = 0;

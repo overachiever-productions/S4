@@ -20,7 +20,7 @@ CREATE PROC dbo.[verify_ple_thresholds]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 

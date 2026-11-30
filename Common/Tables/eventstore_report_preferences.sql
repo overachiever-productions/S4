@@ -8,7 +8,7 @@
 USE [admindb];
 GO
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 IF OBJECT_ID(N'dbo.[eventstore_report_preferences]', N'U') IS NULL BEGIN
 	CREATE TABLE dbo.[eventstore_report_preferences] (

@@ -23,7 +23,7 @@ RETURNS @synchronizingDatabases table (
 	[role] sysname
 ) 
 AS 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	BEGIN;
 
@@ -59,7 +59,7 @@ RETURNS @synchronizingDatabases table (
 	[role] sysname
 ) 
 AS
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	 
 	BEGIN;
 

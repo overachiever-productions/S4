@@ -45,7 +45,7 @@ CREATE PROC dbo.[eventstore_enable_blocked_processes]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @eventStoreKey sysname = N'BLOCKED_PROCESSES';
 

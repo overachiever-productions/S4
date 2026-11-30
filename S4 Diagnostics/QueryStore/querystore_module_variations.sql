@@ -27,7 +27,7 @@ CREATE PROC dbo.[querystore_module_variations]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @Granularity = UPPER(ISNULL(NULLIF(@Granularity, N''), N'TOTAL'));
 	

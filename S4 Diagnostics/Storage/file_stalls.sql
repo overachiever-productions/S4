@@ -20,7 +20,7 @@ CREATE PROC dbo.[file_stalls]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @databases = UPPER(ISNULL(NULLIF(@databases, N''), N'{ALL}'));
 	SET @minimum_ms = ISNULL(@minimum_ms, 0);

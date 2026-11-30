@@ -90,7 +90,7 @@ CREATE PROC dbo.print_string
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	IF @input IS NULL 
 		RETURN 0; 

@@ -15,7 +15,7 @@ CREATE PROC dbo.[resource_governor_compute_metrics]
 AS
     SET NOCOUNT ON; 
 
-	--{copyright}
+	--{{##COPYRIGHT}}
 
 	SET @Mode = ISNULL(NULLIF(@Mode, N''), N'POOL_AND_WORKGROUP');
 	

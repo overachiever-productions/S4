@@ -26,7 +26,7 @@ CREATE PROC dbo.[list_login_permissions]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @Mode = ISNULL(NULLIF(@Mode, N''), N'SUMMARY');
 

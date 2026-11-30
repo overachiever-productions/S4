@@ -18,7 +18,7 @@ GO
 CREATE FUNCTION dbo.[get_signature](@TargetDate date = NULL)
 	RETURNS int 
 AS 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	BEGIN 
 		DECLARE @output int; 
 		IF @TargetDate IS NULL SET @TargetDate = GETDATE();
@@ -40,7 +40,7 @@ GO
 CREATE FUNCTION dbo.[get_signature_date](@Offset int)
 	RETURNS date 
 AS 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	BEGIN 
 		DECLARE @output date = NULL;
 

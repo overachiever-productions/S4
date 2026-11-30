@@ -43,7 +43,7 @@ CREATE PROC dbo.[running_jobs]
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @start = NULLIF(@start, N'');  -- can't be the case with this as a datetime ... but once I change this to a timespan or whatever... then it'll be sysname. 
 	SET @jobs = NULLIF(@jobs, N'');

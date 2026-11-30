@@ -18,7 +18,7 @@ CREATE PROC dbo.[translate_cpu_counters]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @sourceObjectID int; 

@@ -54,7 +54,7 @@ CREATE PROC dbo.load_default_setting
 AS
 	SET NOCOUNT ON; 
 	
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @output sysname; 
 

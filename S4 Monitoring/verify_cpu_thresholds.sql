@@ -91,7 +91,7 @@ CREATE PROC dbo.[verify_cpu_thresholds]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 

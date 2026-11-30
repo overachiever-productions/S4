@@ -24,7 +24,7 @@ CREATE PROC dbo.[verify_dev_configurations]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 

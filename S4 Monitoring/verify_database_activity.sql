@@ -110,7 +110,7 @@ CREATE PROC dbo.verify_database_activity
 AS 
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 

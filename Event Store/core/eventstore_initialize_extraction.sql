@@ -20,7 +20,7 @@ CREATE PROC dbo.[eventstore_initialize_extraction]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SELECT @CET = DATEADD(MILLISECOND, -2, GETUTCDATE());
 

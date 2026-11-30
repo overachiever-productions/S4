@@ -19,7 +19,7 @@ CREATE FUNCTION dbo.[xml_decode] (@Input nvarchar(MAX), @TransformLtAndGtOnly bi
 RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	

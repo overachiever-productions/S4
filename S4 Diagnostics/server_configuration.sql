@@ -21,7 +21,7 @@ CREATE PROC dbo.[server_configuration]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @mode = UPPER(ISNULL(@mode, N'NON_DEFAULTs'));
 

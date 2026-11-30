@@ -27,7 +27,7 @@ CREATE FUNCTION dbo.[get_timezone_offset_minutes] (@TimeZone sysname)
 RETURNS int
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	IF NULLIF(@TimeZone, N'') IS NULL 

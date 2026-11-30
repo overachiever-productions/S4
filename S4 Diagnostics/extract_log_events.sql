@@ -45,7 +45,7 @@ CREATE PROC dbo.[extract_log_events]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @start = ISNULL(NULLIF(@start, N''), N'2 weeks');
 	SET @end = NULLIF(@end, N'');

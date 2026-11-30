@@ -19,7 +19,7 @@ RETURNS @nonaccessibleDatabases table (
 )
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	
@@ -71,7 +71,7 @@ RETURNS @nonaccessibleDatabases table (
 )
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	

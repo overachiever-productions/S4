@@ -15,7 +15,7 @@ CREATE FUNCTION dbo.[directory_sizing_data] (@directories xml)
 RETURNS table
     AS RETURN 
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
   
 	WITH core AS ( 
 		SELECT 

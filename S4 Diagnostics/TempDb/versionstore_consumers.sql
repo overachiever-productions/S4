@@ -31,7 +31,7 @@ CREATE PROC dbo.[versionstore_consumers]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SELECT 
 		[v].[session_id],

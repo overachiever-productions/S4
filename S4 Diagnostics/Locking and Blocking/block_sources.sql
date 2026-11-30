@@ -20,7 +20,7 @@ CREATE PROC dbo.[block_sources]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @databases = NULLIF(@databases, N'');
 	SET @tables = NULLIF(@tables, N'');

@@ -30,7 +30,7 @@ CREATE PROC dbo.[report_io_latency_percent_of_percent]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @TargetDisks = ISNULL(NULLIF(@TargetDisks, N''), N'{ALL}');
 

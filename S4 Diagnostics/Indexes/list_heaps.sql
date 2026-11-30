@@ -15,7 +15,7 @@ CREATE PROC dbo.[list_heaps]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	CREATE TABLE #sizes (
 		[object_id] int NOT NULL, 

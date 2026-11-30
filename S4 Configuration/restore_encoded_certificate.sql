@@ -20,7 +20,7 @@ CREATE PROC dbo.[restore_encoded_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @private_key_password = NULLIF(@private_key_password, N'');
 

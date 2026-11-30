@@ -37,7 +37,7 @@ CREATE PROC dbo.[apply_logs]
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     -----------------------------------------------------------------------------
     -- Dependencies Validation:

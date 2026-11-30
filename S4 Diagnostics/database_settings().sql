@@ -15,7 +15,7 @@ RETURNS @defaults table (
 )
 AS BEGIN 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @xml xml = (SELECT * FROM sys.databases WHERE [database_id] = @database_id FOR XML PATH(N'db'), TYPE);
 

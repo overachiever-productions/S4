@@ -16,7 +16,7 @@ CREATE PROC dbo.[thesevensets_server_useroptions]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @actualServerUserOptions int;
 	DECLARE @configedServerUserOptions int;

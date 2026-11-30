@@ -18,7 +18,7 @@ CREATE PROC dbo.[backups_summary]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	WITH [databases] AS ( 
 		SELECT 

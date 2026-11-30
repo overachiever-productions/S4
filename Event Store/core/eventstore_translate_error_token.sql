@@ -15,7 +15,7 @@ RETURNS @output table (
 	[error_id] int
 ) 
 AS 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     BEGIN; 
     	

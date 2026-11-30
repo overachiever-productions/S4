@@ -22,7 +22,7 @@ CREATE PROC dbo.list_role_members
 AS 
     SET NOCOUNT ON; 
 
-    -- {copyright}
+    -- {{##COPYRIGHT}}
 
 	WITH [RoleMembers] ([member_principal_id], [role_principal_id]) AS (
 		SELECT

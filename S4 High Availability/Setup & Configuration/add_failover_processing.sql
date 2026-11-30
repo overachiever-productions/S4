@@ -23,7 +23,7 @@ CREATE PROC dbo.[add_failover_processing]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
     DECLARE @errorMessage nvarchar(MAX);
 

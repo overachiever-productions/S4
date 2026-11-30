@@ -19,7 +19,7 @@ CREATE FUNCTION dbo.[killed_blocking_processes_data]()
 RETURNS table
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	RETURN
 	WITH core AS ( 
 

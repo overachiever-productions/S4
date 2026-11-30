@@ -19,7 +19,7 @@ CREATE PROC dbo.[querystats_consumers]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @order_by = UPPER(ISNULL(NULLIF(@order_by, N''), N'CPU_TOTAL'));
 

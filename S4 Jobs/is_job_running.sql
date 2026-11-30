@@ -30,7 +30,7 @@ RETURNS bit
 	WITH RETURNS NULL ON NULL INPUT
 AS 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	BEGIN;
 		

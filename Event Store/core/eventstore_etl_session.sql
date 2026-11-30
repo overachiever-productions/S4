@@ -18,7 +18,7 @@ CREATE PROC dbo.[eventstore_etl_session]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @InitializeDaysBack = ISNULL(@InitializeDaysBack, 10);	
 

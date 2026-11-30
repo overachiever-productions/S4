@@ -27,7 +27,7 @@ RETURNS nvarchar(4000)
 AS
 BEGIN
  
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	DECLARE @output sysname;
 

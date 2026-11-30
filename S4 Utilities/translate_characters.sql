@@ -16,7 +16,7 @@ RETURNS table
 AS
     RETURN
 	
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SELECT 
 		number[position], 

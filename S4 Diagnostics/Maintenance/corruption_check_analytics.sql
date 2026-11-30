@@ -15,7 +15,7 @@ GO
 CREATE FUNCTION dbo.[corruption_check_analytics] (@StartDate datetime, @EndDate datetime)
 RETURNS table
 AS
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     RETURN 
 	WITH core AS ( 

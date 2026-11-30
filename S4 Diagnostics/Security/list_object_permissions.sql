@@ -12,7 +12,7 @@ CREATE PROC dbo.list_object_permissions
 AS 
     SET NOCOUNT ON; 
 
-    -- {copyright}
+    -- {{##COPYRIGHT}}
 
 
     -- if is numeric...then... done. 

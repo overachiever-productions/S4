@@ -20,7 +20,7 @@ CREATE PROC dbo.[enable_alerts]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     -- TODO: verify that @OperatorName is a valid operator.
 

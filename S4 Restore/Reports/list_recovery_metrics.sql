@@ -224,7 +224,7 @@ CREATE PROC dbo.list_recovery_metrics
 AS 
 	SET NOCOUNT ON;
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     -----------------------------------------------------------------------------
     -- Validate Inputs: 

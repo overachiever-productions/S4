@@ -15,7 +15,7 @@ CREATE PROC dbo.[column_widths]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SELECT
 		[c].[object_id],

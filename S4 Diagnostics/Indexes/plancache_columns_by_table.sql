@@ -34,7 +34,7 @@ CREATE PROC dbo.[plancache_columns_by_table]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @TargetDatabase = REPLACE(REPLACE(@TargetDatabase, N'[', N''), N']', N']');
 	SET @TargetTable = REPLACE(REPLACE(@TargetTable, N'[', N''), N']', N']');

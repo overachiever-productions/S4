@@ -61,7 +61,7 @@ CREATE PROC dbo.[help_index]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @targetObjectID int; 

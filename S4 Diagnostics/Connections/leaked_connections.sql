@@ -27,7 +27,7 @@ CREATE PROC dbo.[leaked_connections]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @idle_threshold = ISNULL(NULLIF(@idle_threshold, N''), N'120 seconds');
 	SET @pool_count_threshold = ISNULL(NULLIF(@pool_count_threshold, 0), 20);

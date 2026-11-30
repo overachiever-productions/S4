@@ -20,7 +20,7 @@ CREATE PROC dbo.[list_sysadmins_and_owners]
 AS
     SET NOCOUNT ON; 
 
-    -- {copyright}
+    -- {{##COPYRIGHT}}
 
 	CREATE TABLE #principals (
 		[row_id] int IDENTITY(1, 1),

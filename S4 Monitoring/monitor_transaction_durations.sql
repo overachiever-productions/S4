@@ -33,7 +33,7 @@ CREATE PROC dbo.monitor_transaction_durations
 AS
 	SET NOCOUNT ON;
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     -----------------------------------------------------------------------------
     -- Validate Inputs: 

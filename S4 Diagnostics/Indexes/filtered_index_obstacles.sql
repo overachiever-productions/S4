@@ -20,7 +20,7 @@ CREATE PROC dbo.[filtered_index_obstacles]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @databases  = ISNULL(NULLIF(@databases, N''), N'{USER}');
 	SET @priorities = NULLIF(@priorities, N'');
@@ -263,7 +263,7 @@ AS
 		[ansi_padding],
 		[ansi_nulls],
 		[concat_null_yields_null],
-		N'' [ ], -- nbsp
+		N'' [ï¿½], -- nbsp
 		[login_time],
 		[host_name],
 		[program_name],
@@ -597,7 +597,7 @@ AS
 			[ansi_padding],
 			[ansi_nulls],
 			[concat_null_yields_null],
-			[ ],
+			[ï¿½],
 			[login_time],
 			[host_name],
 			[program_name],

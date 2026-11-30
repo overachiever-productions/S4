@@ -38,7 +38,7 @@ RETURNS TABLE
 AS 
   RETURN	
 	
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SELECT 
 		[resource].value('resource_identifier[1]', 'sysname') [resource_identifier], 

@@ -30,7 +30,7 @@ CREATE PROC dbo.[eventstore_enable_capture_plan_costs]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 -- WARN: the stuff below is ... huge. 
 -- TODO: SQL Server 2019 - Prior to CU18 throws GOBS of access errors if/when attempting to set up this XE. 

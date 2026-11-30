@@ -18,7 +18,7 @@ CREATE PROC dbo.[drop_orphaned_users]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @ExcludedUsers = NULLIF(@ExcludedUsers, N'');
 

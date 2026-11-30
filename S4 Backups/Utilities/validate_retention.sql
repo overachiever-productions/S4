@@ -16,7 +16,7 @@ CREATE PROC dbo.[validate_retention]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @Retention = UPPER(NULLIF(@Retention, N''));
 

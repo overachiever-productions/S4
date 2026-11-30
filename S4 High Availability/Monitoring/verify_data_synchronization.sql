@@ -125,7 +125,7 @@ CREATE PROC dbo.verify_data_synchronization
 AS
 	SET NOCOUNT ON;
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	----------------------------------------------
 	-- Determine which server to run checks on. 

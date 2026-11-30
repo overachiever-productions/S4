@@ -18,7 +18,7 @@ CREATE PROC dbo.[signal_waits]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @vector_tag = NULLIF(@vector_tag, N'');
 	

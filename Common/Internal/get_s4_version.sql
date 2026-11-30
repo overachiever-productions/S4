@@ -21,7 +21,7 @@ CREATE FUNCTION dbo.[get_s4_version](@DefaultValueIfNoHistoryPresent varchar(20)
 RETURNS decimal(3,1)
 AS
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
     BEGIN; 
     	

@@ -21,7 +21,7 @@ CREATE PROC dbo.[wait_stats]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	SET @vector_tag = NULLIF(@vector_tag, N'');
 	SET @exclusions = NULLIF(@exclusions, N'');

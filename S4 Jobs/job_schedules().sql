@@ -108,7 +108,7 @@ RETURNS table
 AS
     RETURN
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
     
 	WITH specifications AS (
 		SELECT 

@@ -36,7 +36,7 @@ CREATE PROC dbo.[captive_pages]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{USER}');
 	SET @sample_size = ISNULL(NULLIF(@sample_size, N''), N'1200 rows');

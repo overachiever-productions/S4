@@ -14,7 +14,7 @@ CREATE FUNCTION dbo.[log_events_data] (@events xml)
 RETURNS table
 	AS RETURN 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	WITH core AS ( 
 		SELECT

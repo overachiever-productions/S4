@@ -45,7 +45,7 @@ CREATE PROC dbo.[list_index_metrics]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 		
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 

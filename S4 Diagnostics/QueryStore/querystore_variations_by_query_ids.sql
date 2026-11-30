@@ -20,7 +20,7 @@ CREATE PROC dbo.[querystore_variations_by_query_ids]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @Granularity = UPPER(ISNULL(NULLIF(@Granularity, N''), N'TOTAL'));
 

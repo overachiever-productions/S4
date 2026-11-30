@@ -52,7 +52,7 @@ CREATE PROC dbo.[get_low_seekratio_indexes]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	SET @ExcludedIndexes = NULLIF(@ExcludedIndexes, N'');
 	SET @ExcludedTables = NULLIF(@ExcludedTables, N'');
 

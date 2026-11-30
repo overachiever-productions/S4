@@ -17,7 +17,7 @@ CREATE PROC dbo.[process_synchronization_status]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @serverName sysname = @@SERVERNAME;
 	DECLARE @username sysname;

@@ -26,7 +26,7 @@ CREATE PROC dbo.[translate_memory_counters]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @sourceObjectID int; 

@@ -43,7 +43,7 @@ CREATE PROC dbo.generate_audit_signature
 AS
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	DECLARE @errorMessage nvarchar(MAX);
 	DECLARE @hash int = 0;

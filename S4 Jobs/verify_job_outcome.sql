@@ -22,7 +22,7 @@ CREATE PROC dbo.[verify_job_outcome]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Validation + Input Processing:

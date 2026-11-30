@@ -5,7 +5,7 @@
 USE [admindb];
 GO 
 
--- {copyright}
+-- {{##COPYRIGHT}}
 
 IF OBJECT_ID(N'[dbo].[killed_processes]', N'U') IS NULL BEGIN 
 	CREATE TABLE [dbo].[killed_processes] (

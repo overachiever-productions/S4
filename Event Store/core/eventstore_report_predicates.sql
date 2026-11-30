@@ -23,7 +23,7 @@ CREATE PROC dbo.[eventstore_report_predicates]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @JoinPredicates = N''; 
 	SET @FilterPredicates = N'';

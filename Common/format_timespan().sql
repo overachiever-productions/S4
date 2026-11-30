@@ -50,7 +50,7 @@ CREATE FUNCTION dbo.format_timespan(@Milliseconds bigint)
 RETURNS sysname
 WITH RETURNS NULL ON NULL INPUT
 AS
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	BEGIN
 
 		DECLARE @output sysname;

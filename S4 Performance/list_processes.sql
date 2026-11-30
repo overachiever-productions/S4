@@ -104,7 +104,7 @@ AS
 		RETURN -1;
 	END;
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	CREATE TABLE #core (
 		[row_source] sysname NOT NULL,

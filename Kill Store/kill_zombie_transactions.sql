@@ -45,7 +45,7 @@ CREATE PROC dbo.[kill_zombie_transactions]
 AS
     SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 	
 	SET @report_threshold = ISNULL(NULLIF(@report_threshold, N''), N'90 seconds');
 	SET @kill_threshold = ISNULL(NULLIF(@kill_threshold, N''), N'95 seconds');

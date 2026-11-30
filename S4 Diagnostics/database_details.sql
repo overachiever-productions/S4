@@ -34,7 +34,7 @@ CREATE PROC dbo.[database_details]
 AS 
     SET NOCOUNT ON; 
 
-    -- {copyright}
+    -- {{##COPYRIGHT}}
 
 	SET @Databases = ISNULL(NULLIF(@Databases, N''), N'{ALL}');
 	SET @Priorities = NULLIF(@Priorities, N'');

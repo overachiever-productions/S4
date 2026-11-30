@@ -17,7 +17,7 @@ GO
 CREATE FUNCTION dbo.is_primary_server()
 RETURNS bit
 AS 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
 	BEGIN
 		DECLARE @output bit = 0;

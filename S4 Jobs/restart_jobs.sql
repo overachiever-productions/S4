@@ -39,7 +39,7 @@ CREATE PROC dbo.restart_jobs
 AS 
 	SET NOCOUNT ON; 
 
-	-- {copyright}
+	-- {{##COPYRIGHT}}
 
     -----------------------------------------------------------------------------
     -- Validate Inputs: 

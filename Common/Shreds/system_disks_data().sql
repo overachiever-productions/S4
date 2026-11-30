@@ -14,7 +14,7 @@ CREATE FUNCTION dbo.[system_disks_data] (@disks xml)
 RETURNS table
     AS RETURN 
     
-	-- {copyright}
+	-- {{##COPYRIGHT}}
   
 	WITH core AS ( 
 		SELECT 
