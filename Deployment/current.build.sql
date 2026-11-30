@@ -57,13 +57,13 @@ GO
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Common\get_engine_version.sql
+--##FILE: ~\Common\get_engine_version.sql
 
 -----------------------------------
---##INCLUDE: Common\split_string.sql
+--##FILE: ~\Common\split_string.sql
 
 -----------------------------------
---##INCLUDE: Common\internal\get_s4_version.sql
+--##FILE: ~\Common\internal\get_s4_version.sql
 
 
 USE [admindb];
@@ -106,53 +106,53 @@ END;
 GO
 
 -----------------------------------
---##INCLUDE: Common\tables\numbers.sql
+--##FILE: ~\Common\tables\numbers.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\options.sql
+--##FILE: ~\Common\tables\options.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\backup_log.sql
+--##FILE: ~\Common\tables\backup_log.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\restore_log.sql
+--##FILE: ~\Common\tables\restore_log.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\corruption_check_history.sql
+--##FILE: ~\Common\tables\corruption_check_history.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\settings.sql
+--##FILE: ~\Common\tables\settings.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\alert_responses.sql
+--##FILE: ~\Common\tables\alert_responses.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\alert_states.sql
+--##FILE: ~\Common\tables\alert_states.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\alert_state_details.sql
+--##FILE: ~\Common\tables\alert_state_details.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\eventstore_extractions.sql
+--##FILE: ~\Common\tables\eventstore_extractions.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\eventstore_settings.sql
+--##FILE: ~\Common\tables\eventstore_settings.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\eventstore_report_preferences.sql
+--##FILE: ~\Common\tables\eventstore_report_preferences.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\killed_processes.sql
+--##FILE: ~\Common\tables\killed_processes.sql
 
 -----------------------------------
---##INCLUDE: Common\tables\code_library.sql
+--##FILE: ~\Common\tables\code_library.sql
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 3. Cleanup and remove objects from previous versions (start by creating/adding dbo.drop_obsolete_objects and other core 'helper' code)
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Common\internal\drop_obsolete_objects.sql
+--##FILE: ~\Common\internal\drop_obsolete_objects.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- admindb objects:
@@ -315,823 +315,823 @@ GO
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Types:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
---##INCLUDE: Common\Types\backup_history_entry.sql
+--##FILE: ~\Common\Types\backup_history_entry.sql
 
---##INCLUDE: Common\Types\enumeration.sql
+--##FILE: ~\Common\Types\enumeration.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Advanced S4 Error-Handling Capabilities:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Common\Setup\enable_advanced_capabilities.sql
+--##FILE: ~\Common\Setup\enable_advanced_capabilities.sql
 
 -----------------------------------
---##INCLUDE: Common\Setup\disable_advanced_capabilities.sql
+--##FILE: ~\Common\Setup\disable_advanced_capabilities.sql
 
 -----------------------------------
---##INCLUDE: Common\Setup\verify_advanced_capabilities.sql
+--##FILE: ~\Common\Setup\verify_advanced_capabilities.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Common Utilities:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Common\engine_version().sql
+--##FILE: ~\Common\engine_version().sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\extract_option.sql
+--##FILE: ~\Common\Internal\extract_option.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\extract_parameter_option.sql
+--##FILE: ~\Common\Internal\extract_parameter_option.sql
 
 -----------------------------------
---##INCLUDE: Common\base64_encode.sql
+--##FILE: ~\Common\base64_encode.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\remove_whitespace().sql
+--##FILE: ~\Common\Internal\remove_whitespace().sql
 
 -----------------------------------
---##INCLUDE: Common\format_text_width().sql
+--##FILE: ~\Common\format_text_width().sql
 
 -----------------------------------
---##INCLUDE: Common\format_xml_string().sql
+--##FILE: ~\Common\format_xml_string().sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\check_paths.sql
+--##FILE: ~\Common\Internal\check_paths.sql
 
 -----------------------------------
---##INCLUDE: Common\database_defaults().sql
+--##FILE: ~\Common\database_defaults().sql
 
 -----------------------------------
---##INCLUDE: Common\database_scoped_defaults().sql
+--##FILE: ~\Common\database_scoped_defaults().sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\verify_directory_access.sql
+--##FILE: ~\Common\Internal\verify_directory_access.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\normalize_file_path.sql
+--##FILE: ~\Common\Internal\normalize_file_path.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\load_default_path.sql
+--##FILE: ~\Common\Internal\load_default_path.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\load_default_setting.sql
+--##FILE: ~\Common\Internal\load_default_setting.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\shred_resources.sql
+--##FILE: ~\Common\Internal\shred_resources.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\is_system_database.sql
+--##FILE: ~\Common\Internal\is_system_database.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\parse_vector.sql
+--##FILE: ~\Common\Internal\parse_vector.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\translate_vector.sql
+--##FILE: ~\Common\Internal\translate_vector.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\translate_vector_delay.sql
+--##FILE: ~\Common\Internal\translate_vector_delay.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\translate_vector_datetime.sql
+--##FILE: ~\Common\Internal\translate_vector_datetime.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\verify_alerting_configuration.sql
+--##FILE: ~\Common\Internal\verify_alerting_configuration.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\verify_directory_access.sql
+--##FILE: ~\Common\Internal\verify_directory_access.sql
 
 -----------------------------------
---##INCLUDE: Common\list_databases_matching_token.sql
+--##FILE: ~\Common\list_databases_matching_token.sql
 
 -----------------------------------
---##INCLUDE: Common\core_predicates.sql
+--##FILE: ~\Common\core_predicates.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\extract_waitresource.sql
+--##FILE: ~\Common\Internal\extract_waitresource.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\replace_dbname_tokens.sql
+--##FILE: ~\Common\Internal\replace_dbname_tokens.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\format_sql_login.sql
+--##FILE: ~\Common\Internal\format_sql_login.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\format_windows_login.sql
+--##FILE: ~\Common\Internal\format_windows_login.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\script_sql_login.sql
+--##FILE: ~\Common\Internal\script_sql_login.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\script_windows_login.sql
+--##FILE: ~\Common\Internal\script_windows_login.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\create_agent_job.sql
+--##FILE: ~\Common\Internal\create_agent_job.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\generate_bounding_times.sql
+--##FILE: ~\Common\Internal\generate_bounding_times.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\inserlect_cache.sql
+--##FILE: ~\Common\Internal\inserlect_cache.sql
 
 -----------------------------------
---##INCLUDE: Common\targeted_databases.sql
+--##FILE: ~\Common\targeted_databases.sql
 
 -----------------------------------
---##INCLUDE: Common\list_databases.sql
+--##FILE: ~\Common\list_databases.sql
 
 -----------------------------------
---##INCLUDE: Common\format_timespan().sql
+--##FILE: ~\Common\format_timespan().sql
 
 -----------------------------------
---##INCLUDE: Common\format_number().sql
+--##FILE: ~\Common\format_number().sql
 
 -----------------------------------
---##INCLUDE: Common\xml_decode.sql
+--##FILE: ~\Common\xml_decode.sql
 
 -----------------------------------
---##INCLUDE: Common\get_local_timezone.sql
+--##FILE: ~\Common\get_local_timezone.sql
 
 -----------------------------------
---##INCLUDE: Common\get_timezone_offset_minutes.sql
+--##FILE: ~\Common\get_timezone_offset_minutes.sql
 
 -----------------------------------
---##INCLUDE: Common\Alerting\notify_operator.sql
+--##FILE: ~\Common\Alerting\notify_operator.sql
 
 -----------------------------------
---##INCLUDE: Common\Alerting\format_html_email.sql
+--##FILE: ~\Common\Alerting\format_html_email.sql
 
 -----------------------------------
---##INCLUDE: Common\format_hex_string().sql
+--##FILE: ~\Common\format_hex_string().sql
 
 -----------------------------------
---##INCLUDE: Common\format_hex_html().sql
+--##FILE: ~\Common\format_hex_html().sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\print_string.sql
+--##FILE: ~\S4 Utilities\print_string.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\extract_dynamic_code_lines.sql
+--##FILE: ~\S4 Utilities\extract_dynamic_code_lines.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\count_matches.sql
+--##FILE: ~\S4 Utilities\count_matches.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\transient_error_occurred.sql
+--##FILE: ~\Common\Internal\transient_error_occurred.sql
 
 -----------------------------------
---##INCLUDE: Code Library\deploy_codelibrary_file.sql
+--##FILE: ~\Code Library\deploy_codelibrary_file.sql
 
 -----------------------------------
---##INCLUDE: Code Library\verify_codelibrary_file.sql
+--##FILE: ~\Code Library\verify_codelibrary_file.sql
 
 -----------------------------------
---##INCLUDE: Common\execute_command.sql
+--##FILE: ~\Common\execute_command.sql
 
 -----------------------------------
---##INCLUDE: Common\execute_powershell.sql
+--##FILE: ~\Common\execute_powershell.sql
 
 -----------------------------------
---##INCLUDE: Common\execute_per_database.sql
+--##FILE: ~\Common\execute_per_database.sql
 
 -----------------------------------
---##INCLUDE: Common\execute_per_database_errors.sql
+--##FILE: ~\Common\execute_per_database_errors.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\establish_directory.sql
+--##FILE: ~\Common\Internal\establish_directory.sql
 
 -----------------------------------
---##INCLUDE: S4 Restore\Utilities\load_header_details.sql
+--##FILE: ~\S4 Restore\Utilities\load_header_details.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\load_backup_database_names.sql
+--##FILE: ~\Common\Internal\load_backup_database_names.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\shred_string.sql
+--##FILE: ~\S4 Utilities\shred_string.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\get_executing_dbname.sql
+--##FILE: ~\Common\Internal\get_executing_dbname.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\load_id_for_normalized_name.sql
+--##FILE: ~\Common\Internal\load_id_for_normalized_name.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Backups:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Restore\Utilities\load_backup_files.sql
+--##FILE: ~\S4 Restore\Utilities\load_backup_files.sql
 
 -----------------------------------
---##INCLUDE: S4 Backups\Utilities\log_backup_history_detail.sql
+--##FILE: ~\S4 Backups\Utilities\log_backup_history_detail.sql
 
 -----------------------------------
---##INCLUDE: S4 Backups\Utilities\validate_retention.sql
+--##FILE: ~\S4 Backups\Utilities\validate_retention.sql
 
 -----------------------------------
---##INCLUDE: S4 Backups\Utilities\remove_backup_files.sql
+--##FILE: ~\S4 Backups\Utilities\remove_backup_files.sql
 
 -----------------------------------
---##INCLUDE: S4 Backups\Utilities\remove_offsite_backup_files.sql
+--##FILE: ~\S4 Backups\Utilities\remove_offsite_backup_files.sql
 
 -----------------------------------
---##INCLUDE: S4 Backups\backup_databases.sql
+--##FILE: ~\S4 Backups\backup_databases.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Code Library:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Common\tables\code_library.sql
+--##FILE: ~\Common\tables\code_library.sql
 
 -----------------------------------
---##INCLUDE: Code Library\create_code_formatfile.sql
+--##FILE: ~\Code Library\create_code_formatfile.sql
 
 -----------------------------------
---##INCLUDE: Code Library\codelibrary_file.sql
+--##FILE: ~\Code Library\codelibrary_file.sql
 
 -----------------------------------
---##INCLUDE: Code Library\initialize_codelibrary.sql
+--##FILE: ~\Code Library\initialize_codelibrary.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Configuration:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Configuration\update_server_name.sql
+--##FILE: ~\S4 Configuration\update_server_name.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\force_removal_of_tempdb_file.sql
+--##FILE: ~\S4 Configuration\force_removal_of_tempdb_file.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\configure_tempdb_files.sql
+--##FILE: ~\S4 Configuration\configure_tempdb_files.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\script_server_configuration.sql
+--##FILE: ~\S4 Configuration\script_server_configuration.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\export_server_configuration.sql
+--##FILE: ~\S4 Configuration\export_server_configuration.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\backup_server_certificate.sql
+--##FILE: ~\S4 Configuration\backup_server_certificate.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\create_server_certificate.sql
+--##FILE: ~\S4 Configuration\create_server_certificate.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\restore_server_certificate.sql
+--##FILE: ~\S4 Configuration\restore_server_certificate.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\configure_instance.sql
+--##FILE: ~\S4 Configuration\Setup\configure_instance.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\configure_database_mail.sql
+--##FILE: ~\S4 Configuration\Setup\configure_database_mail.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\enable_alerts.sql
+--##FILE: ~\S4 Configuration\Setup\enable_alerts.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\enable_alert_filtering.sql
+--##FILE: ~\S4 Configuration\Setup\enable_alert_filtering.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\manage_server_history.sql
+--##FILE: ~\S4 Configuration\Setup\manage_server_history.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\enable_disk_monitoring.sql
+--##FILE: ~\S4 Configuration\Setup\enable_disk_monitoring.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\create_backup_jobs.sql
+--##FILE: ~\S4 Configuration\Setup\create_backup_jobs.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\create_restore_test_job.sql
+--##FILE: ~\S4 Configuration\Setup\create_restore_test_job.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\create_index_maintenance_jobs.sql
+--##FILE: ~\S4 Configuration\Setup\create_index_maintenance_jobs.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\create_consistency_checks_job.sql
+--##FILE: ~\S4 Configuration\Setup\create_consistency_checks_job.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Setup\define_masterkey_encryption.sql
+--##FILE: ~\S4 Configuration\Setup\define_masterkey_encryption.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\script_dbfile_movement_template.sql
+--##FILE: ~\S4 Configuration\script_dbfile_movement_template.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\script_login.sql
+--##FILE: ~\S4 Configuration\Security\script_login.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\script_server_role.sql
+--##FILE: ~\S4 Configuration\Security\script_server_role.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\script_logins.sql
+--##FILE: ~\S4 Configuration\Security\script_logins.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\fix_orphaned_users.sql
+--##FILE: ~\S4 Configuration\Security\fix_orphaned_users.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\drop_orphaned_users.sql
+--##FILE: ~\S4 Configuration\Security\drop_orphaned_users.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\export_server_logins.sql
+--##FILE: ~\S4 Configuration\Security\export_server_logins.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\prevent_user_access.sql
+--##FILE: ~\S4 Configuration\Security\prevent_user_access.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\script_security_mappings.sql
+--##FILE: ~\S4 Configuration\Security\script_security_mappings.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\Security\import_security_mappings.sql
+--##FILE: ~\S4 Configuration\Security\import_security_mappings.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\script_server_certificate.sql
+--##FILE: ~\S4 Configuration\script_server_certificate.sql
 
 -----------------------------------
---##INCLUDE: S4 Configuration\restore_encoded_certificate.sql
+--##FILE: ~\S4 Configuration\restore_encoded_certificate.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Restores:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Restore\Utilities\parse_backup_filename_timestamp.sql
+--##FILE: ~\S4 Restore\Utilities\parse_backup_filename_timestamp.sql
 
 -----------------------------------
---##INCLUDE: S4 Restore\Reports\report_rpo_restore_violations.sql
+--##FILE: ~\S4 Restore\Reports\report_rpo_restore_violations.sql
 
 -----------------------------------
---##INCLUDE: S4 Restore\restore_databases.sql
+--##FILE: ~\S4 Restore\restore_databases.sql
 
 -----------------------------------
---##INCLUDE: S4 Restore\Tools\copy_database.sql
+--##FILE: ~\S4 Restore\Tools\copy_database.sql
 
 -----------------------------------
---##INCLUDE: S4 Restore\apply_logs.sql
+--##FILE: ~\S4 Restore\apply_logs.sql
 
 -----------------------------------
---##INCLUDE: S4 Restore\Reports\list_recovery_metrics.sql
+--##FILE: ~\S4 Restore\Reports\list_recovery_metrics.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Performance
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Performance\list_top.sql
+--##FILE: ~\S4 Performance\list_top.sql
 
 -----------------------------------
---##INCLUDE: S4 Performance\list_processes.sql
+--##FILE: ~\S4 Performance\list_processes.sql
 
 -----------------------------------
---##INCLUDE: S4 Performance\list_parallel_processes.sql
+--##FILE: ~\S4 Performance\list_parallel_processes.sql
 
 -----------------------------------
---##INCLUDE: S4 Performance\list_transactions.sql
+--##FILE: ~\S4 Performance\list_transactions.sql
 
 -----------------------------------
---##INCLUDE: S4 Performance\list_collisions.sql
+--##FILE: ~\S4 Performance\list_collisions.sql
 
 -----------------------------------
---##INCLUDE: S4 Performance\list_cpu_history.sql
+--##FILE: ~\S4 Performance\list_cpu_history.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Migration:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Migration\initialize_migration.sql
+--##FILE: ~\S4 Migration\initialize_migration.sql
 
 -----------------------------------
---##INCLUDE: S4 Migration\finalize_migration.sql
+--##FILE: ~\S4 Migration\finalize_migration.sql
 
 -----------------------------------
---##INCLUDE: S4 Migration\disable_jobs.sql
+--##FILE: ~\S4 Migration\disable_jobs.sql
 
 -----------------------------------
---##INCLUDE: S4 Migration\disable_logins.sql
+--##FILE: ~\S4 Migration\disable_logins.sql
 
 -----------------------------------
---##INCLUDE: S4 Migration\script_job_states.sql
+--##FILE: ~\S4 Migration\script_job_states.sql
 
 -----------------------------------
---##INCLUDE: S4 Migration\script_login_states.sql
+--##FILE: ~\S4 Migration\script_login_states.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- SQL Server Agent Jobs
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Jobs\running_jobs.sql
+--##FILE: ~\S4 Jobs\running_jobs.sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\job_schedules().sql
+--##FILE: ~\S4 Jobs\job_schedules().sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\is_job_running.sql
+--##FILE: ~\S4 Jobs\is_job_running.sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\translate_program_name_to_agent_job.sql
+--##FILE: ~\S4 Jobs\translate_program_name_to_agent_job.sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\get_last_job_completion.sql
+--##FILE: ~\S4 Jobs\get_last_job_completion.sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\get_last_job_completion_by_session_id.sql
+--##FILE: ~\S4 Jobs\get_last_job_completion_by_session_id.sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\job_synchronization\jobstep_body_alter.sql
+--##FILE: ~\S4 Jobs\job_synchronization\jobstep_body_alter.sql
 
 -----------------------------------
---##INCLUDE: S4 Jobs\job_synchronization\jobstep_body_get.sql
+--##FILE: ~\S4 Jobs\job_synchronization\jobstep_body_get.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Diagnostics
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\aggregated_errorlog.sql
+--##FILE: ~\S4 Diagnostics\aggregated_errorlog.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\vlf_counts.sql
+--##FILE: ~\S4 Diagnostics\vlf_counts.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\compute_details.sql
+--##FILE: ~\S4 Diagnostics\compute_details.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\disabled_constraints.sql
+--##FILE: ~\S4 Diagnostics\disabled_constraints.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\database_settings().sql
+--##FILE: ~\S4 Diagnostics\database_settings().sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\database_details.sql
+--##FILE: ~\S4 Diagnostics\database_details.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\table_sizes.sql
+--##FILE: ~\S4 Diagnostics\table_sizes.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\io_freezes.sql
+--##FILE: ~\S4 Diagnostics\io_freezes.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\server_configuration.sql
+--##FILE: ~\S4 Diagnostics\server_configuration.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Connections\leaked_connections.sql
+--##FILE: ~\S4 Diagnostics\Connections\leaked_connections.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Connections\thesevensets_server_useroptions.sql
+--##FILE: ~\S4 Diagnostics\Connections\thesevensets_server_useroptions.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Connections\thesevensets_database_settings.sql
+--##FILE: ~\S4 Diagnostics\Connections\thesevensets_database_settings.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Connections\thesevensets_problem_connections.sql
+--##FILE: ~\S4 Diagnostics\Connections\thesevensets_problem_connections.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Connections\thesevensets_problem_objects.sql
+--##FILE: ~\S4 Diagnostics\Connections\thesevensets_problem_objects.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Indexes\filtered_index_obstacles.sql
+--##FILE: ~\S4 Diagnostics\Indexes\filtered_index_obstacles.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Indexes\script_indexes.sql
+--##FILE: ~\S4 Diagnostics\Indexes\script_indexes.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Indexes\list_index_metrics.sql
+--##FILE: ~\S4 Diagnostics\Indexes\list_index_metrics.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Indexes\help_index.sql
+--##FILE: ~\S4 Diagnostics\Indexes\help_index.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Indexes\list_heaps.sql
+--##FILE: ~\S4 Diagnostics\Indexes\list_heaps.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Indexes\list_heap_problems.sql
+--##FILE: ~\S4 Diagnostics\Indexes\list_heap_problems.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Latches\latch_sources.sql
+--##FILE: ~\S4 Diagnostics\Latches\latch_sources.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Locking and Blocking\block_sources.sql
+--##FILE: ~\S4 Diagnostics\Locking and Blocking\block_sources.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Locking and Blocking\zombie_transactions.sql
+--##FILE: ~\S4 Diagnostics\Locking and Blocking\zombie_transactions.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\PlanCache\plancache_shred_columns_by_table.sql
+--##FILE: ~\S4 Diagnostics\PlanCache\plancache_shred_columns_by_table.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\PlanCache\plancache_shred_metrics_for_index.sql
+--##FILE: ~\S4 Diagnostics\PlanCache\plancache_shred_metrics_for_index.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\PlanCache\plancache_shred_columns_by_index.sql
+--##FILE: ~\S4 Diagnostics\PlanCache\plancache_shred_columns_by_index.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\PlanCache\plancache_shred_statistics_by_table.sql
+--##FILE: ~\S4 Diagnostics\PlanCache\plancache_shred_statistics_by_table.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Performance\querystats_consumers.sql
+--##FILE: ~\S4 Diagnostics\Performance\querystats_consumers.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Schema\column_widths.sql
+--##FILE: ~\S4 Diagnostics\Schema\column_widths.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\escalated_server_permissions.sql
+--##FILE: ~\S4 Diagnostics\Security\escalated_server_permissions.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\list_sysadmins_and_owners.sql
+--##FILE: ~\S4 Diagnostics\Security\list_sysadmins_and_owners.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\list_orphaned_users.sql
+--##FILE: ~\S4 Diagnostics\Security\list_orphaned_users.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\list_login_permissions.sql
+--##FILE: ~\S4 Diagnostics\Security\list_login_permissions.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\nonsafe_clr_assemblies.sql
+--##FILE: ~\S4 Diagnostics\Security\nonsafe_clr_assemblies.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\server_role_members.sql
+--##FILE: ~\S4 Diagnostics\Security\server_role_members.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Security\server_permissions.sql
+--##FILE: ~\S4 Diagnostics\Security\server_permissions.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\extract_log_events.sql
+--##FILE: ~\S4 Diagnostics\extract_log_events.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Storage\system_disks.sql
+--##FILE: ~\S4 Diagnostics\Storage\system_disks.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Storage\directory_sizing.sql
+--##FILE: ~\S4 Diagnostics\Storage\directory_sizing.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Storage\file_stalls.sql
+--##FILE: ~\S4 Diagnostics\Storage\file_stalls.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\TempDb\tempdb_details.sql
+--##FILE: ~\S4 Diagnostics\TempDb\tempdb_details.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_details.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_details.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_consumers.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_consumers.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\view_querystore_counts.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\view_querystore_counts.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_compilation_consumers.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_compilation_consumers.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_list_forced_plans.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_list_forced_plans.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_variations_by_query_ids.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_variations_by_query_ids.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_module_variations.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_module_variations.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\QueryStore\querystore_statement_variations.sql
+--##FILE: ~\S4 Diagnostics\QueryStore\querystore_statement_variations.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\TempDb\versionstore_consumers.sql
+--##FILE: ~\S4 Diagnostics\TempDb\versionstore_consumers.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\TempDb\versionstore_generators.sql
+--##FILE: ~\S4 Diagnostics\TempDb\versionstore_generators.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Waits\signal_waits.sql
+--##FILE: ~\S4 Diagnostics\Waits\signal_waits.sql
 
 -----------------------------------
---##INCLUDE: S4 Diagnostics\Waits\wait_stats.sql
+--##FILE: ~\S4 Diagnostics\Waits\wait_stats.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Monitoring:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\verify_backup_execution.sql
+--##FILE: ~\S4 Monitoring\verify_backup_execution.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\verify_database_configurations.sql
+--##FILE: ~\S4 Monitoring\verify_database_configurations.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\verify_drivespace.sql
+--##FILE: ~\S4 Monitoring\verify_drivespace.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\process_alerts.sql
+--##FILE: ~\S4 Monitoring\process_alerts.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\monitor_transaction_durations.sql
+--##FILE: ~\S4 Monitoring\monitor_transaction_durations.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\verify_cpu_thresholds.sql
+--##FILE: ~\S4 Monitoring\verify_cpu_thresholds.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\verify_ple_thresholds.sql
+--##FILE: ~\S4 Monitoring\verify_ple_thresholds.sql
 
 -----------------------------------
---##INCLUDE: S4 Monitoring\verify_dev_configurations.sql
+--##FILE: ~\S4 Monitoring\verify_dev_configurations.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Extended Events
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Event Store\utilities\list_xe_sessions.sql
+--##FILE: ~\Event Store\utilities\list_xe_sessions.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_get_target_by_key.sql
+--##FILE: ~\Event Store\core\eventstore_get_target_by_key.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_translate_error_token.sql
+--##FILE: ~\Event Store\core\eventstore_translate_error_token.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_initialize_extraction.sql
+--##FILE: ~\Event Store\core\eventstore_initialize_extraction.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_finalize_extraction.sql
+--##FILE: ~\Event Store\core\eventstore_finalize_extraction.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_extract_session_xml.sql
+--##FILE: ~\Event Store\core\eventstore_extract_session_xml.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_etl_session.sql
+--##FILE: ~\Event Store\core\eventstore_etl_session.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_etl_processor.sql
+--##FILE: ~\Event Store\core\eventstore_etl_processor.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_verify_jobs.sql
+--##FILE: ~\Event Store\core\eventstore_verify_jobs.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_setup_session.sql
+--##FILE: ~\Event Store\core\eventstore_setup_session.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_data_cleanup.sql
+--##FILE: ~\Event Store\core\eventstore_data_cleanup.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_timebounded_counts.sql
+--##FILE: ~\Event Store\core\eventstore_timebounded_counts.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_heatmap_frame.sql
+--##FILE: ~\Event Store\core\eventstore_heatmap_frame.sql
 
 -----------------------------------
---##INCLUDE: Event Store\setup\eventstore_enable_all_errors.sql
+--##FILE: ~\Event Store\setup\eventstore_enable_all_errors.sql
 
 -----------------------------------
---##INCLUDE: Event Store\setup\eventstore_enable_blocked_processes.sql
+--##FILE: ~\Event Store\setup\eventstore_enable_blocked_processes.sql
 
 -----------------------------------
---##INCLUDE: Event Store\setup\eventstore_enable_deadlocks.sql
+--##FILE: ~\Event Store\setup\eventstore_enable_deadlocks.sql
 
 -----------------------------------
---##INCLUDE: Event Store\setup\eventstore_enable_large_sql.sql
+--##FILE: ~\Event Store\setup\eventstore_enable_large_sql.sql
 
 -----------------------------------
---##INCLUDE: Event Store\etl\eventstore_etl_all_errors.sql
+--##FILE: ~\Event Store\etl\eventstore_etl_all_errors.sql
 
 -----------------------------------
---##INCLUDE: Event Store\etl\eventstore_etl_blocked_processes.sql
+--##FILE: ~\Event Store\etl\eventstore_etl_blocked_processes.sql
 
 -----------------------------------
---##INCLUDE: Event Store\etl\eventstore_etl_deadlocks.sql
+--##FILE: ~\Event Store\etl\eventstore_etl_deadlocks.sql
 
 -----------------------------------
---##INCLUDE: Event Store\etl\eventstore_etl_large_sql.sql
+--##FILE: ~\Event Store\etl\eventstore_etl_large_sql.sql
 
 -----------------------------------
---##INCLUDE: Event Store\core\eventstore_report_predicates.sql
+--##FILE: ~\Event Store\core\eventstore_report_predicates.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_get_report_preferences.sql
+--##FILE: ~\Event Store\reports\eventstore_get_report_preferences.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_all_errors_counts.sql
+--##FILE: ~\Event Store\reports\eventstore_report_all_errors_counts.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_all_errors_chronology.sql
+--##FILE: ~\Event Store\reports\eventstore_report_all_errors_chronology.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_all_errors_heatmap.sql
+--##FILE: ~\Event Store\reports\eventstore_report_all_errors_heatmap.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_all_errors_problems.sql
+--##FILE: ~\Event Store\reports\eventstore_report_all_errors_problems.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_blocked_processes_chronology.sql
+--##FILE: ~\Event Store\reports\eventstore_report_blocked_processes_chronology.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_blocked_processes_counts.sql
+--##FILE: ~\Event Store\reports\eventstore_report_blocked_processes_counts.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_deadlock_counts.sql
+--##FILE: ~\Event Store\reports\eventstore_report_deadlock_counts.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_large_sql_chronology.sql
+--##FILE: ~\Event Store\reports\eventstore_report_large_sql_chronology.sql
 
 -----------------------------------
---##INCLUDE: Event Store\reports\eventstore_report_large_sql_counts.sql
+--##FILE: ~\Event Store\reports\eventstore_report_large_sql_counts.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Maintenance
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Maintenance\check_database_consistency.sql
+--##FILE: ~\S4 Maintenance\check_database_consistency.sql
 
 -----------------------------------
---##INCLUDE: S4 Maintenance\clear_stale_jobsactivity.sql
+--##FILE: ~\S4 Maintenance\clear_stale_jobsactivity.sql
 
 -----------------------------------
---##INCLUDE: S4 Maintenance\Automated Log Shrinking\list_logfile_sizes.sql
+--##FILE: ~\S4 Maintenance\Automated Log Shrinking\list_logfile_sizes.sql
 
 -----------------------------------
---##INCLUDE: S4 Maintenance\Automated Log Shrinking\shrink_logfiles.sql
+--##FILE: ~\S4 Maintenance\Automated Log Shrinking\shrink_logfiles.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Additional Utilities
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Utilities\normalize_text.sql
+--##FILE: ~\S4 Utilities\normalize_text.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\extract_statement.sql
+--##FILE: ~\S4 Utilities\extract_statement.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\extract_code_lines.sql
+--##FILE: ~\S4 Utilities\extract_code_lines.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\is_xml_empty.sql
+--##FILE: ~\S4 Utilities\is_xml_empty.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\refresh_code.sql
+--##FILE: ~\S4 Utilities\refresh_code.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\extract_directory_from_fullpath.sql
+--##FILE: ~\S4 Utilities\extract_directory_from_fullpath.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\extract_filename_from_fullpath.sql
+--##FILE: ~\S4 Utilities\extract_filename_from_fullpath.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\count_rows.sql
+--##FILE: ~\S4 Utilities\count_rows.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\dump_module_code.sql
+--##FILE: ~\S4 Utilities\dump_module_code.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\extract_matches.sql
+--##FILE: ~\S4 Utilities\extract_matches.sql
 
 -----------------------------------
---##INCLUDE: Kill Store\kill_blocking_processes.sql
+--##FILE: ~\Kill Store\kill_blocking_processes.sql
 
 -----------------------------------
---##INCLUDE: Kill Store\kill_long_running_processes.sql
+--##FILE: ~\Kill Store\kill_long_running_processes.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\translate_characters.sql
+--##FILE: ~\S4 Utilities\translate_characters.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\s3\aws3_verify_configuration.sql
+--##FILE: ~\S4 Utilities\s3\aws3_verify_configuration.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\s3\aws3_install_modules.sql
+--##FILE: ~\S4 Utilities\s3\aws3_install_modules.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\s3\aws3_initialize_profile.sql
+--##FILE: ~\S4 Utilities\s3\aws3_initialize_profile.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\s3\aws3_list_buckets.sql
+--##FILE: ~\S4 Utilities\s3\aws3_list_buckets.sql
 
 -----------------------------------
---##INCLUDE: S4 Utilities\s3\aws3_verify_bucket_write.sql
+--##FILE: ~\S4 Utilities\s3\aws3_verify_bucket_write.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Idioms
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Idioms\idiom_for_batched_operation.sql
+--##FILE: ~\S4 Idioms\idiom_for_batched_operation.sql
 
 -----------------------------------
---##INCLUDE: S4 Idioms\blueprints\blueprint_for_batched_operation.sql
+--##FILE: ~\S4 Idioms\blueprints\blueprint_for_batched_operation.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 --- Resource Governor
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Kill Store\kill_resource_governor_connections.sql
+--##FILE: ~\Kill Store\kill_resource_governor_connections.sql
 
 -----------------------------------
---##INCLUDE: S4 Resource Governor\resource_governor_compute_metrics.sql
+--##FILE: ~\S4 Resource Governor\resource_governor_compute_metrics.sql
 
 -----------------------------------
---##INCLUDE: S4 Resource Governor\resource_governor_io_metrics.sql
+--##FILE: ~\S4 Resource Governor\resource_governor_io_metrics.sql
 
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1139,37 +1139,37 @@ GO
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\extraction\translate_cpu_counters.sql
+--##FILE: ~\S4 Capacity Planning\extraction\translate_cpu_counters.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\extraction\translate_io_counters.sql
+--##FILE: ~\S4 Capacity Planning\extraction\translate_io_counters.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\extraction\translate_memory_counters.sql
+--##FILE: ~\S4 Capacity Planning\extraction\translate_memory_counters.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_cpu_and_sql_exception_percentages.sql
+--##FILE: ~\S4 Capacity Planning\report_cpu_and_sql_exception_percentages.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_cpu_and_sql_threshold_exceptions.sql
+--##FILE: ~\S4 Capacity Planning\report_cpu_and_sql_threshold_exceptions.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_cpu_percent_of_percent_load.sql
+--##FILE: ~\S4 Capacity Planning\report_cpu_percent_of_percent_load.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_io_percent_of_percent_load.sql
+--##FILE: ~\S4 Capacity Planning\report_io_percent_of_percent_load.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_io_threshold_exceptions.sql
+--##FILE: ~\S4 Capacity Planning\report_io_threshold_exceptions.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_memory_percent_of_percent_load.sql
+--##FILE: ~\S4 Capacity Planning\report_memory_percent_of_percent_load.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_throughput_percent_of_percent_load.sql
+--##FILE: ~\S4 Capacity Planning\report_throughput_percent_of_percent_load.sql
 
 -----------------------------------
---##INCLUDE: S4 Capacity Planning\report_trace_continuity.sql
+--##FILE: ~\S4 Capacity Planning\report_trace_continuity.sql
 
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1177,7 +1177,7 @@ GO
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 High Availability\server_trace_flags.sql
+--##FILE: ~\S4 High Availability\server_trace_flags.sql
 
 -----------------------------------
 -- v6.6 Changes to PARTNER (if present):
@@ -1202,99 +1202,99 @@ IF EXISTS (SELECT NULL FROM sys.servers WHERE UPPER([name]) = N'PARTNER' AND [is
 END;
 
 -----------------------------------
---##INCLUDE: S4 High Availability\list_synchronizing_databases.sql
+--##FILE: ~\S4 High Availability\list_synchronizing_databases.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\is_primary_server.sql
+--##FILE: ~\S4 High Availability\is_primary_server.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\is_primary_database.sql
+--##FILE: ~\S4 High Availability\is_primary_database.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\preferred_secondary.sql
+--##FILE: ~\S4 High Availability\preferred_secondary.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\compare_jobs.sql
+--##FILE: ~\S4 High Availability\compare_jobs.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Failover\process_synchronization_status.sql
+--##FILE: ~\S4 High Availability\Failover\process_synchronization_status.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Failover\process_synchronization_failover.sql
+--##FILE: ~\S4 High Availability\Failover\process_synchronization_failover.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Failover\process_synchronization_server_start.sql
+--##FILE: ~\S4 High Availability\Failover\process_synchronization_server_start.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Failover\verify_job_states.sql
+--##FILE: ~\S4 High Availability\Failover\verify_job_states.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Monitoring\Internal\populate_trace_flags.sql
+--##FILE: ~\S4 High Availability\Monitoring\Internal\populate_trace_flags.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Monitoring\Internal\verify_online.sql
+--##FILE: ~\S4 High Availability\Monitoring\Internal\verify_online.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Monitoring\Internal\verify_partner.sql
+--##FILE: ~\S4 High Availability\Monitoring\Internal\verify_partner.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Monitoring\verify_job_synchronization.sql
+--##FILE: ~\S4 High Availability\Monitoring\verify_job_synchronization.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Monitoring\verify_server_synchronization.sql
+--##FILE: ~\S4 High Availability\Monitoring\verify_server_synchronization.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Monitoring\verify_data_synchronization.sql
+--##FILE: ~\S4 High Availability\Monitoring\verify_data_synchronization.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Setup & Configuration\add_synchronization_partner.sql
+--##FILE: ~\S4 High Availability\Setup & Configuration\add_synchronization_partner.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Setup & Configuration\add_failover_processing.sql
+--##FILE: ~\S4 High Availability\Setup & Configuration\add_failover_processing.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Setup & Configuration\create_sync_check_jobs.sql
+--##FILE: ~\S4 High Availability\Setup & Configuration\create_sync_check_jobs.sql
 
 -----------------------------------
---##INCLUDE: S4 High Availability\Setup & Configuration\verify_synchronization_setup.sql
+--##FILE: ~\S4 High Availability\Setup & Configuration\verify_synchronization_setup.sql
 
 -----------------------------------
---##INCLUDE: Common\Internal\list_nonaccessible_databases.sql
+--##FILE: ~\Common\Internal\list_nonaccessible_databases.sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Shreds:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: Common\Shreds\log_events_data().sql
+--##FILE: ~\Common\Shreds\log_events_data().sql
 
 -----------------------------------
---##INCLUDE: Common\Shreds\directory_sizing_data().sql
+--##FILE: ~\Common\Shreds\directory_sizing_data().sql
 
 -----------------------------------
---##INCLUDE: Common\Shreds\system_disks_data().sql
+--##FILE: ~\Common\Shreds\system_disks_data().sql
 
 -----------------------------------
---##INCLUDE: Kill Store\killed_processes_data().sql
+--##FILE: ~\Kill Store\killed_processes_data().sql
 
 -----------------------------------
---##INCLUDE: Kill Store\killed_blocking_processes_data().sql
+--##FILE: ~\Kill Store\killed_blocking_processes_data().sql
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Auditing:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 
 -----------------------------------
---##INCLUDE: S4 Audits\Utilities\generate_audit_signature.sql
+--##FILE: ~\S4 Audits\Utilities\generate_audit_signature.sql
 
 -----------------------------------
---##INCLUDE: S4 Audits\Utilities\generate_specification_signature.sql
+--##FILE: ~\S4 Audits\Utilities\generate_specification_signature.sql
 
 -----------------------------------
---##INCLUDE: S4 Audits\Monitoring\verify_audit_configuration.sql
+--##FILE: ~\S4 Audits\Monitoring\verify_audit_configuration.sql
 
 -----------------------------------
---##INCLUDE: S4 Audits\Monitoring\verify_specification_configuration.sql
+--##FILE: ~\S4 Audits\Monitoring\verify_specification_configuration.sql
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 5. Update version_history with details about current version (i.e., if we got this far, the deployment is successful). 
