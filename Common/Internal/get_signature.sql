@@ -2,7 +2,7 @@
     INTERNAL
 
     SIGNATURE / EXAMPLES: 
-        SELECT dbo.get_signature();
+        SELECT dbo.get_signature(NULL);
 
         SELECT dbo.get_signature_by_date('2019-06-07');
 
