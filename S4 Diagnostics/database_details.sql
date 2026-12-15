@@ -72,14 +72,14 @@ AS
 	END;
 
 	SET @sql = N'USE [{CURRENT_DB}];
-	INSERT INTO [#logSpace] ([database_name], [reserved_mb], [used_mb], [used_percent])
-	SELECT 
-		DB_NAME([database_id]) [database_name],
-		CAST(ROUND([total_log_size_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [reserved_mb],
-		CAST(ROUND([used_log_space_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [used_mb],
-		CAST([used_log_space_in_percent] AS decimal(5,1)) [used_percent]
-	FROM 
-		sys.[dm_db_log_space_usage]; ';
+INSERT INTO [#logSpace] ([database_name], [reserved_mb], [used_mb], [used_percent])
+SELECT 
+	DB_NAME([database_id]) [database_name],
+	CAST(ROUND([total_log_size_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [reserved_mb],
+	CAST(ROUND([used_log_space_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [used_mb],
+	CAST([used_log_space_in_percent] AS decimal(5,1)) [used_percent]
+FROM 
+	sys.[dm_db_log_space_usage]; ';
 
 	CREATE TABLE #logSpace (
 		[row_id] int IDENTITY(1,1) NOT NULL,
@@ -98,6 +98,38 @@ AS
 	
 	IF @errors IS NOT NULL BEGIN 
 		SET @errorContext = N'Unexected error extracting log-space: ';
+		GOTO ErrorDetails;
+	END;
+
+
+	CREATE TABLE #disabled (
+		[row_id] int IDENTITY(1,1) NOT NULL,
+		[database_name] sysname NOT NULL,
+		[disabled_index_count] int NOT NULL,
+		[locks_disabled_count] int NOT NULL
+	);
+
+	SET @sql = N'USE [{CURRENT_DB}];
+INSERT INTO [#disabled] ([database_name], [disabled_index_count], [locks_disabled_count])
+SELECT 
+	N''{CURRENT_DB}'' [database_name],
+	ISNULL(SUM(CAST([is_disabled] AS int)), 0) [disabled_index_count], 
+	ISNULL(SUM(CASE WHEN CAST([allow_row_locks] AS int) = 0 OR CAST([allow_page_locks] AS int) = 0 THEN 1 ELSE 0 END), 0) [locks_disabled_count]
+FROM 
+	[sys].[indexes]
+WHERE 
+	OBJECTPROPERTYEX([object_id], N''IsMsShipped'') = 0;
+';
+
+	SET @errors = NULL;
+	EXEC dbo.[execute_per_database]
+		@Databases = @Databases,
+		@Priorities = @Priorities,
+		@Statement = @sql,
+		@Errors = @errors OUTPUT;
+	
+	IF @errors IS NOT NULL BEGIN 
+		SET @errorContext = N'Unexected error extracting disabled indexes and disable lock-options: ';
 		GOTO ErrorDetails;
 	END;
 
@@ -226,6 +258,8 @@ AS
 				+ CASE WHEN [d].[is_parameterization_forced] = 1 THEN N'' PARAMETERIZATION_FORCED; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_auto_update_stats_async_on] = 1 THEN N'' AUTO_ASYNC_STATS; '' ELSE N'''' END 
 				+ CASE WHEN [d].[compatibility_level] <> @serverCompatVersion THEN N'' COMPAT <> SERVER; '' ELSE N'''' END
+				+ CASE WHEN [disabled].[disabled_index_count] > 0 THEN N'' DISABLED_INDEXES: '' + CAST([disabled].[disabled_index_count] AS sysname) + N''; '' ELSE N'''' END
+				+ CASE WHEN [disabled].[locks_disabled_count] > 0 THEN N'' PAGE|ROW_LOCKS_DISABLED: '' + CAST([disabled].[locks_disabled_count] AS sysname) + N''; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_mixed_page_allocation_on] = 1 AND [d].[name] NOT IN (N''master'', N''msdb'', N''model'') THEN N'' MIXED-PAGE-ALLOCATION; '' ELSE N'''' END{version_smells}
 			[smells]
 		FROM 
@@ -236,6 +270,7 @@ AS
 	--	SELECT	database_id, SUM(size) size, COUNT(database_id) [Files] FROM sys.master_files WHERE [type] = 0 GROUP BY database_id
 	--) [s] ON [d].database_id = [s].database_id
 			LEFT OUTER JOIN [#logSpace] [log_space] ON [d].[name] = [log_space].[database_name]
+			LEFT OUTER JOIN [#disabled] [disabled] ON [d].[name] = [disabled].[database_name]
 	), 
 	vlfs AS ( 
 		SELECT 
@@ -308,8 +343,9 @@ AS
 
 	EXEC sys.sp_executesql 
 		@sql, 
-		N'@vlfCounts xml, @server', 
-		@vlfCounts = @vlfCounts;
+		N'@vlfCounts xml, @serverCompatVersion tinyint', 
+		@vlfCounts = @vlfCounts,
+		@serverCompatVersion = @serverCompatVersion;
 
 	IF (SELECT dbo.is_xml_empty(@SerializedOutput)) = 1 BEGIN -- RETURN instead of project.. 
 		
