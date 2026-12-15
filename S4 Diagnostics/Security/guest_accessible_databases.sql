@@ -48,7 +48,7 @@ CREATE PROC dbo.[guest_accessible_databases]
 	@databases							nvarchar(MAX)				= N'{ALL}', 
 	@non_defaults_only					bit							= 0,
 	@has_access_only					bit							= 0,
-	@serialized_output					xml							= NULL OUTPUT	
+	@serialized_output					xml							= N'<default/>'	    OUTPUT
 AS
     SET NOCOUNT ON; 
 

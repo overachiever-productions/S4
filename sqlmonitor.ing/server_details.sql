@@ -99,12 +99,13 @@ AS
 	WITH core AS (
 		SELECT 
 			@@SERVERNAME [server_name],
-			SERVERPROPERTY('Edition') [edition],		
+			CAST(SERVERPROPERTY(N'ComputerNamePhysicalNetBIOS') AS sysname) [host_name],  -- TODO: server_name <> host_name = smell. 
+			SERVERPROPERTY(N'Edition') [edition],		
 			@lastHealthCheck [last_health_check],		
 			(SELECT [create_date] FROM sys.[server_principals] WHERE [name] = N'NT SERVICE\SQLWriter') [install_date],
-			ISNULL(SERVERPROPERTY('IsClustered'), 0) [is_clustered],
-			SERVERPROPERTY('IsFullTextInstalled') [is_fti_installed], 
-			ISNULL(SERVERPROPERTY('ErrorLogFileName'), N'(azure)') [error_log_location]
+			ISNULL(SERVERPROPERTY(N'IsClustered'), 0) [is_clustered],
+			SERVERPROPERTY(N'IsFullTextInstalled') [is_fti_installed], 
+			ISNULL(SERVERPROPERTY(N'ErrorLogFileName'), N'(azure)') [error_log_location]
 		FROM 
 			sys.[dm_os_sys_info]
 	) 
