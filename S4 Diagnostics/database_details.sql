@@ -132,6 +132,8 @@ AS
 		GOTO ErrorDetails;
 	END;
 
+	DECLARE @serverCompatVersion tinyint = CAST(SERVERPROPERTY(N'ProductMajorVersion') AS int) * 10;
+
 	CREATE TABLE [#intermediate] (
 		[name] [sysname] NOT NULL,
 		[level] [tinyint] NOT NULL,
@@ -223,6 +225,7 @@ AS
 				+ CASE WHEN [d].[is_trustworthy_on] = 0 AND [d].[name] IN (N''msdb'') THEN N'' NOT-TRUSTWORTHY-msdb; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_parameterization_forced] = 1 THEN N'' PARAMETERIZATION_FORCED; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_auto_update_stats_async_on] = 1 THEN N'' AUTO_ASYNC_STATS; '' ELSE N'''' END 
+				+ CASE WHEN [d].[compatibility_level] <> @serverCompatVersion THEN N'' COMPAT <> SERVER; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_mixed_page_allocation_on] = 1 AND [d].[name] NOT IN (N''master'', N''msdb'', N''model'') THEN N'' MIXED-PAGE-ALLOCATION; '' ELSE N'''' END{version_smells}
 			[smells]
 		FROM 
@@ -305,7 +308,7 @@ AS
 
 	EXEC sys.sp_executesql 
 		@sql, 
-		N'@vlfCounts xml', 
+		N'@vlfCounts xml, @server', 
 		@vlfCounts = @vlfCounts;
 
 	IF (SELECT dbo.is_xml_empty(@SerializedOutput)) = 1 BEGIN -- RETURN instead of project.. 
