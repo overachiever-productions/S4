@@ -145,7 +145,7 @@ AS
 	-- Services (non-auto-start, etc.):
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
 	SET @nodeData = NULL;
-	EXEC [admindb]..[server_services]
+	EXEC dbo.[server_services]
 		@serialized_output = @nodeData OUTPUT; 
 
 	SELECT @nodeData = @nodeData.query(N'
@@ -184,7 +184,19 @@ AS
 	), 1, 2, N''), N'') [data];
 
 
-	-- also. Need to add checks for DAC (enabled) and, ideally, firewall ports (via PowerShell?)
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Network Details:
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	SET @nodeData = NULL;
+	EXEC dbo.[server_network_details]
+		@serialized_output = @nodeData OUTPUT;
+
+	INSERT INTO [#keyed] ([key], [data])
+	VALUES(N'instance.network.details', ISNULL(@nodeData, N'<network_details />'));  -- TODO: empty here would be ... a major issue. 
+
+
+	-- also. Need to add checks for, ideally, firewall ports (via PowerShell?)
 
 	-- HVCI: https://www.notion.so/overachiever/SQL-Server-Performance-Tuning-e0389db9f53a4fd3aa66cc2a1c71043c?source=copy_link#898a8a37cce1496593107ab84d55da37
 
