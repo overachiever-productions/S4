@@ -63,7 +63,7 @@ AS
 	  }</services_running_escalated>');
 
 	INSERT INTO [#keyed] ([key], [data])
-	VALUES(N'security.services.escalated_accounts', ISNULL(@nodeData, N'<services_running_escalated />'));
+	VALUES(N'security.services.escalated_service_accounts', ISNULL(@nodeData, N'<services_running_escalated />'));
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- NTLM Detected:
@@ -79,8 +79,76 @@ AS
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
 	SET @nodeData = NULL; 
 	EXEC [dbo].[escalated_server_permissions] @serialized_output = @nodeData OUTPUT; 
+
 	INSERT INTO [#keyed] ([key], [data])
-	VALUES(N'security.databases.escalated_permissions', ISNULL(@nodeData, N'<databases />'));
+	VALUES(N'security.databases.escalated_permissions', ISNULL(@nodeData, N'<principals />'));
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Escalated Principals and/or Principals with Escalated Permissions currently running as LIKELY apps: 
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	CREATE TABLE #escalatedPrincipals (
+		[row_id] int IDENTITY(1,1) NOT NULL,
+		[principal] sysname NOT NULL, 
+		[escalation_type] sysname NOT NULL, 
+		[escalation_detail] sysname NOT NULL
+	);
+	
+	IF (SELECT dbo.is_xml_empty(@nodeData)) = 1 BEGIN
+		INSERT INTO #escalatedPrincipals ([principal], [escalation_type], [escalation_detail])
+		SELECT
+			 [m].[n].value(N'@principal', N'sysname') [principal],
+			 N'SERVER ROLE MEMBER' [escalation_type],
+			 [r].[n].value(N'@name', N'sysname') [role]
+		FROM
+			@nodeData.nodes(N'/roles/role') [r]([n])
+			CROSS APPLY [r].[n].nodes(N'member') [m]([n]);
+	END;
+
+	SET @nodeData = NULL; 
+	EXEC [dbo].[escalated_server_permissions] @exclude_deny_state = 1, @serialized_output = @nodeData OUTPUT; 
+
+	IF (SELECT dbo.is_xml_empty(@nodeData)) = 1 BEGIN
+		WITH core AS (
+			SELECT 
+				[p].[p].value(N'@name', N'sysname') [name],
+				[p].[p].value(N'@is_disabled', N'bit') [is_disabled],
+				[p].[p].value(N'@permissions_state', N'sysname') [permissions_state],
+				[p].[p].value(N'@permission_name', N'sysname') [permission_name]
+			FROM 
+				@nodeData.nodes(N'/principals/principal') [p]([p])
+		) 
+
+		INSERT INTO [#escalatedPrincipals] ([principal], [escalation_type], [escalation_detail])
+		SELECT 
+			[name] [principal],
+			N'EXPLICIT PERMISSION' [escalation_type],
+			[permission_name] [escalation_detail]
+		FROM 
+			[core]
+		WHERE 
+			[is_disabled] = 0;		
+	END;
+
+	SET @nodeData = NULL;
+	IF EXISTS (SELECT NULL FROM [#escalatedPrincipals]) BEGIN
+		SELECT @nodeData = (
+			SELECT
+				[host_name] [@host_name],
+				[login_name] [@principal],
+				[program_name] [@application],
+				DB_NAME([database_id]) [@database]
+			FROM
+				[sys].[dm_exec_sessions]
+			WHERE
+				[host_name] IS NOT NULL 
+				AND [login_name] IN (SELECT DISTINCT [principal] FROM [#escalatedPrincipals]) 
+				AND [program_name] NOT LIKE N'%Management Studi%'
+			FOR XML PATH(N'application'), ROOT(N'applications'), TYPE
+		);
+	END;
+	
+	INSERT INTO [#keyed] ([key], [data])
+	VALUES(N'security.principals.possibly_escalated_apps', ISNULL(@nodeData, N'<applications />'));
 
 /*---------------------------------------------------------------------------------------------------------------------------------------------------
 -- Other security details to check:
@@ -136,8 +204,6 @@ AS
 		@non_defaults_only = 1,
 		@has_access_only = 1,
 		@serialized_output = @nodeData OUTPUT;
-
-	SELECT @nodeData;
 
 	INSERT INTO [#keyed] ([key], [data])
 	VALUES(N'security.databases.guest_access_enabled', ISNULL(@nodeData, N'<databases />'));

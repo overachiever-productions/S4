@@ -8,6 +8,8 @@
 
 				SELECT @serialized_output;
 
+	-- TODO: I ... probably need to aggregate explicitly granted PERMS via string_agg()... 
+
 */
 
 USE [admindb];
@@ -70,16 +72,16 @@ AS
 	IF (SELECT dbo.is_xml_empty(@serialized_output)) = 1 BEGIN
 		SELECT @serialized_output = ( 
 			SELECT 
-				[principal] [principal_name],
-				[type],
-				[is_disabled],
-				[permissions_state],
-				[permission_name] 
+				[principal] [@name],
+				[type] [@type],
+				[is_disabled] [@is_disabled],
+				[permissions_state] [@permissions_state],
+				[permission_name] [@permission_name]
 			FROM 
 				[#escalatedPerms]
 			ORDER BY 
 				[principal]
-			FOR XML PATH(N'principal'), ROOT(N'databases'), TYPE
+			FOR XML PATH(N'principal'), ROOT(N'principals'), TYPE
 		);		
 		
 		RETURN 0;	
