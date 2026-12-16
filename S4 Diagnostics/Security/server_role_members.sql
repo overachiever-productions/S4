@@ -99,9 +99,9 @@ AS
 				[r].[server_role] [@name], 
 				(
 					SELECT 
-						[x].[principal],
-						[x].[type],
-						[x].[is_disabled]
+						[x].[principal] [@principal],
+						[x].[type] [@type],
+						[x].[is_disabled] [@is_disabled]
 					FROM 
 						[#roleMembers] [x]
 					WHERE 
