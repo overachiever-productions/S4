@@ -30,7 +30,7 @@ SET QUOTED_IDENTIFIER ON; -- SQLCMD defaults to OFF.
 USE [master];
 GO
 
-IF NOT EXISTS (SELECT NULL FROM master.sys.databases WHERE [name] = 'admindb') BEGIN
+IF NOT EXISTS (SELECT NULL FROM master.sys.databases WHERE [name] = N'admindb') BEGIN
 	CREATE DATABASE [admindb];  -- TODO: look at potentially defining growth size details - based upon what is going on with model/etc. 
 
 	ALTER AUTHORIZATION ON DATABASE::[admindb] TO sa;
@@ -88,7 +88,7 @@ IF OBJECT_ID('dbo.version_history', 'U') IS NULL BEGIN
 		@level1name = 'version_history';
 END;
 
-DECLARE @CurrentVersion varchar(20) = N'##{{S4version}}';
+DECLARE @CurrentVersion varchar(20) = N'{{##VERSION}}';
 
 -- Add previous details if any are present: 
 DECLARE @version sysname; 
@@ -214,6 +214,7 @@ DECLARE @olderObjects xml = CONVERT(xml, N'
 	<entry schema="dbo" name="list_running_jobs" type="P" comment="v14.2 refactoring." />
 	<entry schema="dbo" name="translate_io_perfcounters" type="P" comment="v14.5 refactoring. (removed ''perf'' from name)." />
 	<entry schema="dbo" name="print_long_string" type="P" comment="v14.7 refactoring. (removed ''_long_'' from name)." />
+	<entry schema="dbo" name="table_sizes" type="P" comment="v15.0 refactoring (no longer ''sizes'' it''s ... details)." />
 </list>');
 
 EXEC dbo.drop_obsolete_objects @olderObjects, N'admindb';
@@ -221,7 +222,7 @@ GO
 
 -----------------------------------
 -- v7.0+ - Conversion of [tokens] to {tokens}. (Breaking Change - Raises warnings/alerts via SELECT statements). 
-IF (SELECT admindb.dbo.get_s4_version('##{{S4version}}')) < 7.0 BEGIN
+IF (SELECT admindb.dbo.get_s4_version('{{##VERSION}}')) < 7.0 BEGIN
 
 	-- Replace any 'custom' token definitions in dbo.settings: 
 	DECLARE @tokenChanges table (
@@ -768,7 +769,7 @@ GO
 --##FILE: ~\S4 Diagnostics\database_details.sql
 
 -----------------------------------
---##FILE: ~\S4 Diagnostics\table_sizes.sql
+--##FILE: ~\S4 Diagnostics\table_details.sql
 
 -----------------------------------
 --##FILE: ~\S4 Diagnostics\io_freezes.sql
