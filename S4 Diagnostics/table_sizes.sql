@@ -5,11 +5,11 @@
 USE [admindb];
 GO
 
-IF OBJECT_ID('dbo.[table_sizes]','P') IS NOT NULL
-	DROP PROC dbo.[table_sizes];
+IF OBJECT_ID('dbo.[table_details]','P') IS NOT NULL
+	DROP PROC dbo.[table_details];
 GO
 
-CREATE PROC dbo.[table_sizes]
+CREATE PROC dbo.[table_details]
 	@Databases				nvarchar(MAX)		= N'{ALL}',
 	@Priorities				nvarchar(MAX)		= NULL,
 	@Top					int					= 100, 
@@ -92,7 +92,7 @@ AS
 		GROUP BY 
 			[e].[object_id]
 	), 
-	[smell_types] AS ( 
+	[smelly_types] AS ( 
 		SELECT 
 			[object_id]
 		FROM 
@@ -102,7 +102,7 @@ AS
 		GROUP BY 
 			[object_id]
 	),
-	[smell_widths] AS ( 
+	[smelly_widths] AS ( 
 		SELECT 
 			[object_id], 
 			SUM([max_length]) [width]
@@ -116,7 +116,7 @@ AS
 		HAVING 
 			SUM([max_length]) > 8060
 	),
-	[smell_pks] AS ( 
+	[smelly_pks] AS ( 
 		SELECT 
 			[object_id] 
 		FROM 
@@ -125,11 +125,9 @@ AS
 			OBJECTPROPERTYEX([t].[object_id], ''TableHasPrimaryKey'') = 0
 			AND OBJECTPROPERTYEX([object_id], ''IsMSShipped'') = 0
 	),
-	[smell_constraints] AS ( 
+	[smelly_constraints] AS ( 
 		SELECT
-			[t].[object_id],
-			[c].[type_desc] [constraint_type],
-			[c].[name] [constraint_name]
+			[t].[object_id]
 		FROM
 			[sys].[tables] AS [t]
 			INNER JOIN [sys].[check_constraints] AS [c] ON [t].[object_id] = [c].[parent_object_id]
@@ -139,13 +137,38 @@ AS
 		UNION 
 
 		SELECT 
-			[parent_object_id] [object_id],
-			CASE WHEN [is_disabled] = 1 THEN N''FOREIGN_KEY (DISABLED)'' ELSE N''FOREIGN_KEY (UNTRUSTED)'' END [constraint_type],
-			[name] [constraint_name]
+			[parent_object_id] [object_id]
 		FROM 
 			[sys].[foreign_keys] 
 		WHERE 
 			[is_disabled] = 1 OR [is_not_trusted] = 1
+	),
+	[smelly_locks] AS ( 
+		SELECT
+			[i].[object_id]
+		FROM
+			[sys].[indexes] [i]
+		WHERE
+			OBJECTPROPERTYEX([i].[object_id], ''IsMsShipped'') = 0 
+			AND (
+				([i].[allow_row_locks] = 0 OR [i].[allow_page_locks] = 0)
+			)
+		GROUP BY 
+			[i].[object_id]
+	),
+	[smelly_indexes] AS ( 
+		SELECT
+			[i].[object_id]
+		FROM
+			[sys].[indexes] [i]
+		WHERE
+			OBJECTPROPERTYEX([i].[object_id], ''IsMsShipped'') = 0 
+			AND (
+				
+				([i].[is_disabled] = 1) OR ([i].[is_hypothetical] = 1 AND [i].[name] NOT LIKE N''`_dta%'' ESCAPE N''`'')
+			)
+		GROUP BY
+			[i].[object_id]
 	),
 	[schema] AS (
 		SELECT 
@@ -186,6 +209,8 @@ AS
 			+ CASE WHEN [sw].[object_id] IS NOT NULL THEN N'' WIDER_THAN_8060_BYTES; '' ELSE N'''' END
 			+ CASE WHEN [sp].[object_id] IS NOT NULL THEN N'' NO_PK; '' ELSE N'''' END
 			+ CASE WHEN [sc].[object_id] IS NOT NULL THEN N'' DISABLED_OR_UNTRUSTED_CONSTRAINTS; '' ELSE N'''' END
+			+ CASE WHEN [si].[object_id] IS NOT NULL THEN N'' DISABLED_OR_HYPOTHETICAL_INDEXES; '' ELSE N'''' END
+			+ CASE WHEN [sl].[object_id] IS NOT NULL THEN N'' DISABLED_LOCKS; '' ELSE N'''' END
 		[smells]
 	FROM 
 		[expanded] [e]
@@ -193,10 +218,12 @@ AS
 		INNER JOIN [schema] [s] ON [e].[object_id] = [s].[object_id]
 		LEFT OUTER JOIN [indexes] [i] ON [e].[object_id] = [i].[object_id]
 		LEFT OUTER JOIN [columns] [c] ON [e].[object_id] = [c].[object_id]
-		LEFT OUTER JOIN [smell_types] [st] ON [e].[object_id] = [st].[object_id] 
-		LEFT OUTER JOIN [smell_widths] [sw] ON [e].[object_id] = [sw].[object_id]
-		LEFT OUTER JOIN [smell_pks] [sp] ON [e].[object_id] = [sp].[object_id]
-		LEFT OUTER JOIN [smell_constraints] [sc] ON [e].[object_id] = [sc].[object_id]
+		LEFT OUTER JOIN [smelly_types] [st] ON [e].[object_id] = [st].[object_id] 
+		LEFT OUTER JOIN [smelly_widths] [sw] ON [e].[object_id] = [sw].[object_id]
+		LEFT OUTER JOIN [smelly_pks] [sp] ON [e].[object_id] = [sp].[object_id]
+		LEFT OUTER JOIN [smelly_constraints] [sc] ON [e].[object_id] = [sc].[object_id]
+		LEFT OUTER JOIN [smelly_indexes] [si] ON [e].[object_id] = [si].[object_id]
+		LEFT OUTER JOIN [smelly_locks] [sl] ON [e].[object_id] = [sl].[object_id]
 	ORDER BY 
 		[e].[reserved] DESC; ';
 
