@@ -849,7 +849,7 @@ ALTER DATABASE ' + QUOTENAME(@currentDatabase) + N' SET SINGLE_USER WITH ROLLBAC
 				SET @command = N'Write-S3Object -BucketName ''' + @cloudBucketName + N''' -Key ''' + REPLACE(@cloudFullFileKey, N'\', N'/') + N''' -File ''' + @backupPath + N'\' + @backupName + N''' -ConcurrentServiceRequest 2';
 			  END;
 			ELSE BEGIN 
-				SET @cloudExecutionType = N'SHELL';
+				SET @cloudExecutionType = N'PS';
 				SET @cloudfullOffSitePath = N'B2::' + @cloudBucketName + N':' + @cloudFullFileKey;
 				SET @command = N'C:\Perflogs\b2.exe file upload --no-progress --threads 2 "' + @cloudBucketName + N'" "' + @backupPath + N'\' + @backupName + N'" "' + REPLACE(@cloudFullFileKey, N'\', N'/') + N'"';
 			END;
