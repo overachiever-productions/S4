@@ -73,7 +73,7 @@ AS
 			[p].[result]
 		FROM 
 			[identified] [i]
-			CROSS APPLY dbo.[split_string]([i].[text], N'.', 1) [p]
+			CROSS APPLY dbo.[split_string]([i].[text], N'Reason: ', 1) [p]
 		WHERE 
 			[p].[row_id] < 3
 	)
