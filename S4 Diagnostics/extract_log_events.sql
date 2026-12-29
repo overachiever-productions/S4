@@ -175,7 +175,7 @@ LOAD_LOG_DATA:
 				[log_number] [@log],
 				[log_date] [@date],
 				[process_info] [@process],
-				RTRIM([text]) [*]	
+				LTRIM(RTRIM([text])) [*]	
 			FROM 
 				[#event_log_entries]
 			ORDER BY 

@@ -1,6 +1,27 @@
 /*
 
 
+
+
+	.EXAMPLE: 
+	Example using a "chained" call from / against @event_data already pulled (typically via other diagnostics) and then 
+	passed in to dbo.aggregated_errorlog for aggregation and filtering. 
+	
+	```sql
+
+	DECLARE @event_data xml;
+	EXEC dbo.[extract_log_events]
+		@start = N'2 weeks',
+		@serialized_output = @event_data OUTPUT;
+
+	EXEC admindb..aggregated_errorlog 
+		@event_data = @event_data, 
+		@top = 400, 
+		@messages = N'-Database % originally suspended for snapshot backup % resumed in session %, -I/O was resumed on database%, -I/O is frozen on database%, -The database% is marked RESTORING and is in %'
+
+	```
+
+
 */
 
 USE [admindb];
@@ -15,7 +36,7 @@ CREATE PROC dbo.[aggregated_errorlog]
 	@top								int				= 100,
 	@start								datetime		= NULL, 
 	@end								datetime		= NULL, 
-	--@messages							nvarchar(MAX)	= NULL,			-- EITHER: a) exact text to include or -exclude and/or b) {tokens} or {types-of} {errors} to include or -exclude. 
+	@messages							nvarchar(MAX)	= NULL,			-- EITHER: a) exact text to include or -exclude and/or b) {tokens} or {types-of} {errors} to include or -exclude. 
 	@serialized_output					xml				= N'<default/>'	    OUTPUT		
 AS
     SET NOCOUNT ON; 
@@ -23,12 +44,14 @@ AS
 	-- {{##COPYRIGHT}}
 	
 	SET @top = ISNULL(@top, 100);
+	SET @messages = NULLIF(@messages, N'');
 
 	CREATE TABLE #event_log_entries (
 		[row_number] int IDENTITY(1,1) NOT NULL,
 		[log_date] datetime NOT NULL,
 		[process_info] sysname NOT NULL,
-		[text] varchar(2048) NOT NULL
+		[text] varchar(2048) NOT NULL, 
+		[status] sysname NOT NULL
 	);
 
 	IF @event_data IS NULL BEGIN 
@@ -38,135 +61,130 @@ AS
 			@serialized_output = @event_data OUTPUT; 		
 	END;
 
-	INSERT INTO [#event_log_entries] ([log_date], [process_info], [text])
+	INSERT INTO [#event_log_entries] ([log_date], [process_info], [text], [status])
 	SELECT 
 		 [log_date],
 		 [process_info],
-		 [text]
+		 [text], 
+		 N'' [status]
 	FROM 
 		dbo.[log_events_data](@event_data)
 	ORDER BY 
 		[row_id];
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
-	-- Bulk Cleanup / Exclusions:
+	-- Explicitly Specified Messages:
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
-	-- TODO: 
-	--		really need to 'standardize' or tokenize content here.. 
-	--			e.g., 
-	--				anything inside of () should be tokenized?
-	--				anything inside of '' should be tokenized? 
-	--				ditto ... [] ... and any other 'common pattern' that SQL Server uses to identify SPECIFICS/DETAILS vs the overall error-message.
-	--				any DATABASE_NAME (i.e., from sys.databases) should be converted to {DB_NAME} or some similar token. 
-	--			doing this would make aggregation soo much better. 
-	--		i just need a highly performant approach to this. 
-	--		and... this MIGHT be the 'way' - at least for DB names: 
-	--			https://dba.stackexchange.com/questions/326477/replace-specific-string-with-blank-even-if-partial-match-with-another-column-val/326480#326480
+	IF @messages IS NOT NULL BEGIN
 
-	-- ALSO. 
-	--	is there a way to 'collapse' errors? 
-	--		eg. if the ENTIRE ENTRY or [text] is something like: Error: 17836, Severity: 20, State: 14.
-	--		can i ALWAYS (1000000000% confidence) assume that the preceding (or maybe the following?) entry is the message? 
-	--			e.g., 18456s always work 'this way' - you get the error, then a message with the details. 
-	--			i just don't THINK I can 10000% assume thread-safety here (though... I guess I could LINK via the [process_info] column? that should... be safe (i.e., that and [log_date])? 
-	--		and/or ... another thing to think on: ... maybe replace and/or augment something like "Error: 17836, Severity: 20, State: 14." with ... a lookup against sys.messasges WHERE message_id = xxx and lcid = 1033 or whatever?
+		CREATE TABLE #message_predicates(
+			[row_id] int IDENTITY(1,1) NOT NULL,
+			[message] nvarchar(MAX) NOT NULL, 
+			[exclude] bit NOT NULL
+		);
+
+		INSERT INTO #message_predicates ([message], [exclude])
+		SELECT 
+			CASE WHEN [result] LIKE N'-%' THEN RIGHT([result], LEN([result]) -1) ELSE [result] END [message], 
+			CASE WHEN [result] LIKE N'-%' THEN 1 ELSE 0 END [exclude]	
+		FROM 
+			dbo.[split_string](@messages, N',', 1);
+
+		IF EXISTS (SELECT NULL FROM [#message_predicates] WHERE exclude = 0) BEGIN
+			UPDATE [#event_log_entries]
+			SET
+				[status] = N'EXPLICIT_INCLUDE'
+			WHERE
+				EXISTS (
+					SELECT NULL
+					FROM [#message_predicates] [mp]
+					WHERE [mp].[exclude] = 0 AND [#event_log_entries].[text] LIKE N'%' + [mp].[message] + N'%'
+			);
+		END;
+		
+		IF EXISTS (SELECT NULL FROM [#message_predicates] WHERE [exclude] = 1) BEGIN
+			DELETE FROM [#event_log_entries]
+			WHERE
+				EXISTS (
+					SELECT NULL
+					FROM [#message_predicates] [mp]
+					WHERE [mp].[exclude] = 1 AND [#event_log_entries].[text] LIKE N'%' + [mp].[message] + N'%'
+			);
+		END;
+	END;
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Remove Hard-Coded Noise: 
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'RemoveStaleDbEntries: Cleanup of stale DB entries%'; -- https://www.notion.so/overachiever/Hybrid-BufferPool-2d85380af00e80be9cb8e1a26ea1f4ad?source=copy_link#2d85380af00e806ea6a9d5585cb4b93b
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Remove Optional / Configured Noise:
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	-- hard-coded for now, but vNEXT will pull the 'pattern' / suffix for DB-restore-tests from dbo.options/dbo.settings. 
+-- NOTE: once the equivalent of '%_s4test%' is pulled from dbo.settings, I can, probably, remove all of the distinct 'types' of statements below and simply DELETE any mention of that <suffix>?
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Starting up database%_s4test%';
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Restore is complete on database%_s4test%';
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Setting database option SINGLE_USER to ON%_s4test%';
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'% transactions rolled % in database%_s4test%';  -- forward OR back 
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'CHECKDB for database %_s4test% finished without errors %';
+
+
+-- TODO: need to create a 'set' of filters for {VSS_SNAPSHOT} or some similar 'token'. Which'll include these exclusions: 
+	-- @messages = N'-Database % originally suspended for snapshot backup % resumed in session %, -I/O was resumed on database%, -I/O is frozen on database%'
+
+
+
+-- TODO: hmmm: The database 'DRR_s4test' is marked RESTORING and is in a state that does not allow recovery to be run.
+	-- seems like a PROBLEM to me - i.e., why can';t recovery be run? ... 
+
+-- TODO: make sure I want to disable this ... i.e., in some cases this'll be a perf concern/issue ... 
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Parallel redo is % for database%_s4test%';
+
+
+	-- IF (SELECT some setting from dbo.settings FOR 'ignore service broker noise' exists) BEGIN 
+	--	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'The Service Broker endpoint is in disabled or stopped state.%';
+	--		OR ... ... [started state/etc.]
+	-- END;
+
+
+	-- IF (SELECT some setting from dbo.settings FOR 'ignore xdesid noise' exists) BEGIN
+	--	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Found abnormal XdesId %';
+				--Found abnormal XdesId [118641192:0] on page [1:249786], slot 0, Max XdesId [118193832:0], forceStrip 0
+				--	VERY, VERY little info on these via google.
+				--		Gemini tends to think these are related to: replication, CDC, corruption, snapshot-isolation/version-store. 
+				--		NONE of which are a GOOD THING(TM) to have go more or less unnoticed in the logs. 
+				--	Teh Googlez: 
+				--		https://www.google.com/search?q=sql+server+%22found+abnormal+XdesId%22&oq=sql+server+%22found+abnormal+XdesId%22&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIKCAEQABiiBBiJBTIKCAIQABiABBiiBDIKCAMQABiiBBiJBTIKCAQQABiABBiiBDIKCAUQABiiBBiJBTIGCAYQRRhA0gEJMTQyNjRqMGoxqAIAsAIA&sourceid=chrome&ie=UTF-8
+	-- END;
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Collapse / Aggregate:
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	-- buffer pool scans: 
+	-- Only, there are a number of 'causes' for these: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/buffer-pool-scan-runs-slowly-large-memory-machines
+	--  ideally, I want these 'aggregated' by DBID and 'OperationType'. 
+	--		that'd be dope ... vs just "lumping" all of these together
+	--			e.g., I could easily collapse any/all instances of "Buffer Pool scane took % seconds: database ID %, command '%" down to just "Buffer Pool scan..." 
+	--				but I lose a lot of precision there. 
+
+	-- similar to the above, I need to 'aggregate' on these types of event-entries: 
+	--		https://seangallardy.com/error-8474-state-11-17836-state-20-9642-state-3-and-your-companys-need-to-incessantly-scan-for-vulnerable-ports/ 
+	--		i.e., i typically exclude these ANYHOW from most servers in terms of 'severity alerts' ... but need to aggregate on them here - to get a sense
+	--			for how FREQUENT these are. a few typically = secops 
+
+
+	
+	UPDATE [#event_log_entries] SET [text] = N'Process ID X was killed by hostname Y...' WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Process ID % was killed by hostname %';
+	UPDATE [#event_log_entries] SET [text] = N'There have been X misaligned log IOs which required falling back to synchronous IO...' WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'There have been % misaligned log IOs which required falling back to synchronous IO%';
+
+	-- https://dba.stackexchange.com/questions/64470/bobmgrgetbuf-sort-big-output-buffer-write-not-complete-after-60-seconds
+	UPDATE [#event_log_entries] SET [text] = N'SQL Server has encountered X occurance(s) of I/O requests taking longer than Y seconds' WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'SQL Server has encountered % occurance(s) of I/O requests taking longer than % seconds%';
 
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
-	-- Explicit Problems / Tasks to Address:
+	-- Project or Return:
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
-
-/*---------------------------------------------------------------------------------------------------------------------------------------------------
-	-- OTHER things to look for within the logs: 
-	--		A. N'Setting database option %' for any database NOT LIKE N'%s4test'; -- i.e., want to see what changes are/were made to prod dbs/etc. 
-	--			IN FACT. I can (and probably should - by this point) DELETE from [#event_log_entries] WHERE [text] LIKE N'%s4test'; 
-	--				and, sigh, guess I should a) move this 'suffix' into dbo.settings ... and pull from settings for this via dbo.restore_tests ... etc. 
-	--				DOING this will ALSO make backup EXCLUSIONS cleaner/easier as well - i.e., exclude this suffix ... as defined in dbo.settings - across the board.
-	--		B. N'Buffer Pool scan took %' ... I think. (though, looks like a decent number of these occur during DBCC checks.)	
-				-- yeah. seeing them fairly consistently on X3-SQL2 during DBCC checks (only). BUT... there's some semi-decent mem pressure on that server. 
-	--		C. Patches? (i.e., CU installation?) 
-	--				I THINK that CUs getting installed CAN be seen with an entry that looks similar to this: 
-	--					N'Command Line Startup Parameters:
-							 -s "MSSQLSERVER"
-							 -m "SqlSetup"
-							 -T 4022
-							 -T 4010
-							 -T 1905
-							 -T 3701
-							 -T 8015'  -- with the key being the -m switch - i.e., the -m swithc is the one that a) knocks into single-user and b) specifies the NAME of the ONLY app that can connect. 
-				Translation, the COUNT of [text] LIKE N'%Startup Parameters%-m "SqlSetup"%-T 4022%' ... etc. 
-						- 4022 disables auto-start sprocs. 
-						- 1905 - 100% undocumented (even in ktaranov) ... 
-						- 3701 ditto
-						- 4010 ONLY allowed shared-mem connections. yeah. this is a patching. 
-						- 8015 - disable auto (soft?) numa. 
-				AND... i can GET version changes from the log - i.e, each time a LOG starts ... the version is dumped ... 
-			D. "Process ID 52 was killed by hostname SDC-DEV-01, host process ID 16328."
-			E. "Unsafe assembly 'ionic.zip, version=0.0.0.0, culture=neutral, publickeytoken=null, processorarchitecture=msil' loaded into appdomain 11 (SimpsonMPProdWTS.dbo[runtime].15)." 
-					yeah. i should totally be looking at aggregating these and returning the count of these in the log. 
-					Sadly. I should ALSO be able to run these through a LIST of 'known' (not trusted but ..."don't bother me about these") unsafe assemblies - stored in dbo.settings
-						and... maybe I should aggregate and report on total number of 'known' as well. e.g., "480 known/ignored unsafe" could be a row along with '13x 'ionic.zip' as "unsafe assemblies" data
-						and then ONLY ALERT on anything NOT in the 'known'. 
-
-			F. Bletch. 
-				Finding these (gobs of them) on IME server: 
-					Found abnormal XdesId [118641192:0] on page [1:249786], slot 0, Max XdesId [118193832:0], forceStrip 0
-					VERY, VERY little info on these via google.
-						Gemini tends to think these are related to: replication, CDC, corruption, snapshot-isolation/version-store. 
-						NONE of which are a GOOD THING(TM) to have go more or less unnoticed in the logs. 
-					Teh Googlez: 
-						https://www.google.com/search?q=sql+server+%22found+abnormal+XdesId%22&oq=sql+server+%22found+abnormal+XdesId%22&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIKCAEQABiiBBiJBTIKCAIQABiABBiiBDIKCAMQABiiBBiJBTIKCAQQABiABBiiBDIKCAUQABiiBBiJBTIGCAYQRRhA0gEJMTQyNjRqMGoxqAIAsAIA&sourceid=chrome&ie=UTF-8
-
-
-			G. Error ID 18210. This is a backup failure. 
-				I don't REALLY need this on any box that _I_ manage - as MY backups SHOULD catch this. 
-				The rub is that ... this is a good 'takeover' detail to be aware of - i.e., when taking over a new box. 
-
-			H. This guy: https://dba.stackexchange.com/questions/64470/bobmgrgetbuf-sort-big-output-buffer-write-not-complete-after-60-seconds
-				I'm seeing this on ITS SQL3. 
-					Gobs-ish of them. Well, 14x of them in 2 weeks. so, I'm guessing it's just a QUERY FROM ABSOLUTE HELL. 
-
-			I. Need to set up something that IGNOREs these pigs: 
-				"RemoveStaleDbEntries" - and... should probably do so WITHIN dbo.aggregated_errorlog.
-				As per: 
-					https://www.notion.so/overachiever/Hybrid-BufferPool-2d85380af00e80be9cb8e1a26ea1f4ad?source=copy_link#2d85380af00e806ea6a9d5585cb4b93b
-
-			J. Think i potentially need an OPTION for/within dbo.aggregated_errorlogs to @exclude_vuln_scan_errors 
-				Thanks to crap like this: 
-					https://seangallardy.com/error-8474-state-11-17836-state-20-9642-state-3-and-your-companys-need-to-incessantly-scan-for-vulnerable-ports/
-
-				i.e., I already have a short-ish list of stupid errors thrown/caused by this kind of crap. 
-				But... this is 'yet another' and ... I think that ONCE I KNOW that an org is using these ... i should exclude these. 
-				they're just NOISE after a certain point. 
-					the rub, of course, is ... not sure how I go about tackling the CHANGE from "hey... new client/environment hwere I need to check on EVERYTHING" 
-						over to: "ah. yeah. I checked, and they're constantly running vuln scans - vs prod (sigh) - so I need to flip this bit off". 
-						Ah. I've got it:
-							The reality is that I need this to be a 'setting' in dbo.settings - more so than a @parameter. 
-			
-			L. I may want to look at REMOVING/EXCLUDING a huge number of 'noise' (i.e., NON PROBLEM) 'errors' or details for any text that: 
-				a. matches <_s4test> (by which I mean _s4Test OR THE equivalent (that I'll end up pulling from the settings table, etc.) 
-				
-				and the intersection of the above with
-				b. anything innocuous: "starting up database ... _s4test" ... "settting SINGLE_USER on _s4Test" ... etc. 
-
-
-			M.1 Definitely look for common / ugly perf warnings like: 
-				"SQL Server has encountered x occurance(s) of I/O requests taking longer than 15 seconds" 
-				AND similar problems/alerts.
-				
-			M.2 ... or 
-				There have been 718592 misaligned log IOs which required falling back to synchronous IO.  The current IO is on file D:\SQLData\operations_log26.ldf.
-
-				(NOTE: in the message above, the misaligned IOs are on a sparse file... ) 
-				
-				But... this is a similar error and ... it's NOT against a sparse file: 
-				The tail of the log for database webapi_staging is being rewritten to match the new sector size of 4096 bytes.  2560 bytes at offset 2876928 in file D:\SQLData\webapi_staging_log410.ldf will be written.
-
-			N. 
-				1660 counts of "The Service Broker endpoint is in disabled or stopped state." 
-					noise ... in most ? all ? environmetns>?
-*/
-
 	IF (SELECT dbo.is_xml_empty(@serialized_output)) = 1 BEGIN
 		
 		SELECT @serialized_output = (
