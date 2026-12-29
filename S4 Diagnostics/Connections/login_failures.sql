@@ -91,18 +91,6 @@ AS
 		expanded [e]
 		INNER JOIN [identified] [i] ON [e].[row_number] = [i].[row_number];
 
-	--SELECT 
-	--	[f].[log_date],
-	--	LTRIM((SELECT REPLACE(REPLACE([result], N'Login failed for user', N''), N'''', N'') FROM [#intermediate_login_failures] [x] WHERE [x].[row_number] = [f].[row_number] AND [x].[row_id] = 1)) [principal], 
-	--	(SELECT REPLACE([result], N'Reason: ', N'') + N'.' FROM [#intermediate_login_failures] [x] WHERE [x].[row_number] = [f].[row_number] AND [x].[row_id] = 2) [reason], 
-	--	[f].[ip]
-	--INTO 
-	--	[#login_failures]
-	--FROM 
-	--	[#intermediate_login_failures] [f]
-	--WHERE 
-	--	[f].[row_id] = 1;
-
 	IF @exclude_local_connections = 1 BEGIN
 		IF ISNULL(@ips, N'') NOT LIKE N'%<local machine>%' BEGIN
 			IF LEN(ISNULL(@ips, N'')) < 1 SET @ips = N'-<local machine>';
@@ -136,7 +124,7 @@ AS
 		[f].[log_date],
 		LTRIM((SELECT REPLACE(REPLACE([result], N''Login failed for user'', N''''), N'''''''', N'''') FROM [#intermediate_login_failures] [x] WHERE [x].[row_number] = [f].[row_number] AND [x].[row_id] = 1)) [principal], 
 		(SELECT REPLACE([result], N''Reason: '', N'''') + N''.'' FROM [#intermediate_login_failures] [x] WHERE [x].[row_number] = [f].[row_number] AND [x].[row_id] = 2) [reason], 
-		[f].[ip]
+		RTRIM(LTRIM([f].[ip])) [ip]
 	FROM 
 		[#intermediate_login_failures] [f]
 	WHERE 
