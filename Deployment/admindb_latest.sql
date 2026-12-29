@@ -5,14 +5,14 @@
 			https://github.com/overachiever-productions/s4/
 
 	NOTES:
-		- This script will either install/deploy S4 version 14.8.5641.4 or upgrade a PREVIOUSLY deployed version of S4 to 14.8.5641.4.
+		- This script will either install/deploy S4 version ##{{S4version}} or upgrade a PREVIOUSLY deployed version of S4 to ##{{S4version}}.
 		- This script will create a new, admindb, if one is not already present on the server where this code is being run.
 
 	Deployment Steps/Overview: 
 		1. Create admindb if not already present.
 		2. Create core S4 tables (and/or ALTER as needed + import data from any previous versions as needed). 
 		3. Cleanup any code/objects from previous versions of S4 installed and no longer needed. 
-		4. Deploy S4 version 14.8.5641.4 code to admindb (overwriting any previous versions). 
+		4. Deploy S4 version ##{{S4version}} code to admindb (overwriting any previous versions). 
 		5. Report on current + any previous versions of S4 installed. 
 
 */
@@ -26,7 +26,7 @@ SET QUOTED_IDENTIFIER ON; -- SQLCMD defaults to OFF.
 USE [master];
 GO
 
-IF NOT EXISTS (SELECT NULL FROM master.sys.databases WHERE [name] = 'admindb') BEGIN
+IF NOT EXISTS (SELECT NULL FROM master.sys.databases WHERE [name] = N'admindb') BEGIN
 	CREATE DATABASE [admindb];  -- TODO: look at potentially defining growth size details - based upon what is going on with model/etc. 
 
 	ALTER AUTHORIZATION ON DATABASE::[admindb] TO sa;
@@ -63,7 +63,7 @@ GO
 CREATE FUNCTION dbo.get_engine_version() 
 RETURNS decimal(4,2)
 AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	BEGIN 
 		DECLARE @output decimal(4,2);
@@ -101,7 +101,7 @@ RETURNS @Results table (row_id int IDENTITY NOT NULL, result nvarchar(MAX))
 AS 
 	BEGIN
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF NULLIF(@serialized,'') IS NOT NULL AND DATALENGTH(@delimiter) >= 1 BEGIN
 		IF @delimiter = N' ' BEGIN 
@@ -166,7 +166,7 @@ CREATE FUNCTION dbo.[get_s4_version](@DefaultValueIfNoHistoryPresent varchar(20)
 RETURNS decimal(3,1)
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
     BEGIN; 
     	
@@ -216,7 +216,7 @@ IF OBJECT_ID('dbo.version_history', 'U') IS NULL BEGIN
 		@level1name = 'version_history';
 END;
 
-DECLARE @CurrentVersion varchar(20) = N'14.8.5641.4';
+DECLARE @CurrentVersion varchar(20) = N'15.0.5676.1';
 
 -- Add previous details if any are present: 
 DECLARE @version sysname; 
@@ -306,7 +306,7 @@ END;
 USE [admindb];
 GO
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 IF OBJECT_ID('dbo.backup_log','U') IS NULL BEGIN
 	CREATE TABLE dbo.backup_log  (
@@ -465,7 +465,7 @@ GO
 USE [admindb];
 GO
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 IF OBJECT_ID('dbo.restore_log', 'U') IS NULL BEGIN
 
@@ -1121,7 +1121,7 @@ GO
 USE [admindb];
 GO
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 IF OBJECT_ID(N'dbo.[eventstore_report_preferences]', N'U') IS NULL BEGIN
 	CREATE TABLE dbo.[eventstore_report_preferences] (
@@ -1154,7 +1154,7 @@ GO
 USE [admindb];
 GO 
 
--- {{##COPYRIGHT}}
+-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 IF OBJECT_ID(N'[dbo].[killed_processes]', N'U') IS NULL BEGIN 
 	CREATE TABLE [dbo].[killed_processes] (
@@ -1389,7 +1389,7 @@ CREATE PROC dbo.drop_obsolete_objects
 AS 
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     IF @Directives IS NULL BEGIN 
         PRINT '-- Attempt to execute dbo.drop_obsolete_objects - but @Directives was NULL.';
@@ -1594,6 +1594,8 @@ DECLARE @olderObjects xml = CONVERT(xml, N'
 	<entry schema="dbo" name="list_running_jobs" type="P" comment="v14.2 refactoring." />
 	<entry schema="dbo" name="translate_io_perfcounters" type="P" comment="v14.5 refactoring. (removed ''perf'' from name)." />
 	<entry schema="dbo" name="print_long_string" type="P" comment="v14.7 refactoring. (removed ''_long_'' from name)." />
+	<entry schema="dbo" name="table_sizes" type="P" comment="v15.0 refactoring (no longer ''sizes'' it''s ... details)." />
+	<entry schema="dbo" name="monitor_transaction_durations" type="P" comment="Formally removed for v15.0." />
 </list>');
 
 EXEC dbo.drop_obsolete_objects @olderObjects, N'admindb';
@@ -1601,7 +1603,7 @@ GO
 
 -----------------------------------
 -- v7.0+ - Conversion of [tokens] to {tokens}. (Breaking Change - Raises warnings/alerts via SELECT statements). 
-IF (SELECT admindb.dbo.get_s4_version('14.8.5641.4')) < 7.0 BEGIN
+IF (SELECT admindb.dbo.get_s4_version('15.0.5676.1')) < 7.0 BEGIN
 
 	-- Replace any 'custom' token definitions in dbo.settings: 
 	DECLARE @tokenChanges table (
@@ -1695,6 +1697,7 @@ GO
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Types:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
+
 USE [admindb];
 GO
 
@@ -1754,7 +1757,7 @@ IF TYPE_ID('dbo.bigint_enumeration') IS NOT NULL BEGIN
 END;
 GO
 
-CREATE TYPE dbo.bigint_enumeration AS TABLE (
+CREATE TYPE dbo.[bigint_enumeration] AS TABLE (
 	[id] int IDENTITY(1,1) NOT NULL, 
 	[value] bigint NOT NULL
 ); 
@@ -1778,7 +1781,7 @@ CREATE PROC dbo.enable_advanced_capabilities
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @xpCmdShellValue bit; 
 	DECLARE @xpCmdShellInUse bit;
@@ -1874,7 +1877,7 @@ CREATE PROC dbo.disable_advanced_capabilities
 AS 
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @xpCmdShellValue bit; 
 	DECLARE @xpCmdShellInUse bit;
@@ -1961,7 +1964,7 @@ CREATE PROC dbo.verify_advanced_capabilities
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @xpCmdShellInUse bit;
 	DECLARE @advancedS4 bit;
@@ -2005,7 +2008,7 @@ CREATE FUNCTION dbo.[engine_version] (@scope sysname = NULL)
 RETURNS decimal(6,4)
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
 
@@ -2054,7 +2057,7 @@ RETURNS sysname
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	DECLARE @output sysname; 
@@ -2104,7 +2107,7 @@ RETURNS sysname
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -2147,7 +2150,7 @@ RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	RETURN (
@@ -2170,7 +2173,7 @@ RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -2200,7 +2203,7 @@ RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -2294,7 +2297,7 @@ CREATE PROC dbo.check_paths
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Exists = 0;
 
@@ -2326,7 +2329,7 @@ CREATE FUNCTION dbo.[database_defaults] (@database_id int = 3)
 RETURNS table
 AS RETURN
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	WITH core AS ( 
 		SELECT 
@@ -2587,7 +2590,7 @@ CREATE FUNCTION dbo.[database_scoped_defaults] (@database_id int = 3)
 RETURNS table
 AS RETURN
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	WITH core AS ( 
 		SELECT 
@@ -2771,7 +2774,7 @@ CREATE PROC dbo.[verify_directory_access]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- verify that the directory exists BEFORE attempting to check on permissions:
 	DECLARE @e bit; 
@@ -2815,7 +2818,7 @@ RETURNS nvarchar(400)
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -2844,7 +2847,7 @@ RETURNS nvarchar(4000)
 AS
 BEGIN
  
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @output sysname;
 
@@ -2933,7 +2936,7 @@ CREATE PROC dbo.load_default_setting
 AS
 	SET NOCOUNT ON; 
 	
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @output sysname; 
 
@@ -2990,7 +2993,7 @@ RETURNS TABLE
 AS 
   RETURN	
 	
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SELECT 
 		[resource].value('resource_identifier[1]', 'sysname') [resource_identifier], 
@@ -3018,7 +3021,7 @@ CREATE FUNCTION dbo.is_system_database(@DatabaseName sysname)
 	RETURNS bit
 AS 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	BEGIN 
 		DECLARE @output bit = 0;
@@ -3071,7 +3074,7 @@ CREATE PROC dbo.parse_vector
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ValidationParameterName = ISNULL(NULLIF(@ValidationParameterName, N''), N'@Vector');
 	IF @ValidationParameterName LIKE N'@%'
@@ -3151,7 +3154,7 @@ CREATE PROC dbo.translate_vector
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 
@@ -3223,7 +3226,7 @@ CREATE PROC dbo.translate_vector_delay
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @difference int;
 
@@ -3268,7 +3271,7 @@ CREATE PROC dbo.translate_vector_datetime
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	IF UPPER(@Operation) NOT IN (N'ADD', N'SUBTRACT') BEGIN 
@@ -3343,7 +3346,7 @@ CREATE PROC dbo.[verify_alerting_configuration]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     DECLARE @output sysname;
 
@@ -3408,7 +3411,7 @@ CREATE PROC dbo.[verify_directory_access]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- verify that the directory exists BEFORE attempting to check on permissions:
 	DECLARE @e bit; 
@@ -3454,7 +3457,7 @@ AS
 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -3592,7 +3595,7 @@ CREATE PROC dbo.[core_predicates]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Databases = NULLIF(@Databases, N'');
 	SET @Applications = NULLIF(@Applications, N'');
@@ -3807,7 +3810,7 @@ CREATE PROC dbo.extract_waitresource
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF NULLIF(@WaitResource, N'') IS NULL BEGIN 
 		SET @Output = N'';
@@ -4010,7 +4013,7 @@ CREATE PROC dbo.replace_dbname_tokens
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -4142,7 +4145,7 @@ CREATE FUNCTION dbo.format_sql_login (
 )
 RETURNS nvarchar(MAX)
 AS 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     BEGIN 
         DECLARE @crlf nchar(2) = NCHAR(13) + NCHAR(10);
@@ -4286,7 +4289,7 @@ CREATE	FUNCTION [dbo].[format_windows_login] (
 RETURNS nvarchar(MAX)
 AS
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 BEGIN
 
@@ -4414,7 +4417,7 @@ CREATE PROC dbo.script_sql_login
 AS 
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     IF NULLIF(@LoginName, N'') IS NULL BEGIN 
         RAISERROR('@LoginName is required.', 16, 1);
@@ -4504,7 +4507,7 @@ CREATE PROC dbo.[script_windows_login]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @enabled bit, @name sysname;
 	DECLARE @defaultDB sysname, @defaultLang sysname;
@@ -4577,7 +4580,7 @@ CREATE PROC dbo.[create_agent_job]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @existingJob sysname; 
 	SELECT 
@@ -4673,7 +4676,7 @@ CREATE PROC dbo.[generate_bounding_times]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF @End < @Start BEGIN 
 		RAISERROR(N'@End can NOT be earlier than @Start.', 16, 1);
@@ -4754,7 +4757,7 @@ CREATE PROC dbo.[inserlect_cache]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF NOT EXISTS (SELECT NULL FROM [tempdb].sys.[objects] WHERE [name] LIKE N'%##admindb_vector_cache%') BEGIN
 		CREATE TABLE ##admindb_vector_cache (
@@ -4814,7 +4817,7 @@ CREATE PROC dbo.[targeted_databases]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Databases = ISNULL(NULLIF(@Databases, N''), N'{ALL}');
 	SET @Priorities = NULLIF(@Priorities, N'');	
@@ -5194,7 +5197,7 @@ CREATE PROC dbo.list_databases
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -5478,7 +5481,7 @@ CREATE FUNCTION dbo.format_timespan(@Milliseconds bigint)
 RETURNS sysname
 WITH RETURNS NULL ON NULL INPUT
 AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	BEGIN
 
 		DECLARE @output sysname;
@@ -5525,7 +5528,7 @@ CREATE FUNCTION dbo.[format_number] (@Number decimal(38,6), @Length int = 14, @D
 RETURNS sysname
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
 		SET @Length = ISNULL(@Length, 14);
@@ -5590,7 +5593,7 @@ CREATE FUNCTION dbo.[xml_decode] (@Input nvarchar(MAX), @TransformLtAndGtOnly bi
 RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -5625,7 +5628,7 @@ CREATE FUNCTION dbo.[get_local_timezone]()
 RETURNS sysname
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -5655,7 +5658,7 @@ CREATE FUNCTION dbo.[get_timezone_offset_minutes] (@TimeZone sysname)
 RETURNS int
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	IF NULLIF(@TimeZone, N'') IS NULL 
@@ -5696,7 +5699,7 @@ CREATE PROC dbo.[notify_operator]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @profile_name = NULLIF(@profile_name, N'');
 
@@ -5773,7 +5776,7 @@ CREATE PROC dbo.[format_html_email]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     SET @extended_header = NULLIF(@extended_header, N'');
     SET @details_header = NULLIF(@details_header, N'');
@@ -6244,7 +6247,7 @@ RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -6292,7 +6295,7 @@ RETURNS nvarchar(MAX)
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -6329,7 +6332,7 @@ CREATE PROC dbo.print_string
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF @input IS NULL 
 		RETURN 0; 
@@ -6427,7 +6430,7 @@ CREATE PROC dbo.[extract_dynamic_code_lines]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @DynamicCode = NULLIF(@DynamicCode, N'');
 
@@ -6500,7 +6503,7 @@ GO
 CREATE FUNCTION dbo.count_matches(@input nvarchar(MAX), @pattern sysname) 
 RETURNS int 
 AS 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	BEGIN 
 		DECLARE @output int = 0;
@@ -6537,7 +6540,7 @@ RETURNS bit
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -6568,7 +6571,7 @@ CREATE PROC	dbo.[deploy_codelibrary_file]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Key = UPPER(@Key);
 	SET @PrintOnly = ISNULL(@PrintOnly, 0);
@@ -6691,7 +6694,7 @@ CREATE PROC dbo.[verify_codelibrary_file]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @CacheDuration = ISNULL(NULLIF(@CacheDuration, N''), N'1 week');
 
@@ -6738,7 +6741,7 @@ CREATE PROC dbo.[execute_command]
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -7224,7 +7227,7 @@ AS
 
 	SET @DotIncludeFile = NULLIF(@DotIncludeFile, N'');
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @commandOutput xml; 
 	DECLARE @returnValue int;
@@ -7300,7 +7303,7 @@ CREATE PROC dbo.[execute_per_database]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Databases = NULLIF(@Databases, N'');
 	SET @Priorities = NULLIF(@Priorities, N'');
@@ -7456,7 +7459,7 @@ CREATE FUNCTION dbo.[execute_per_database_errors] (@errors xml)
 RETURNS table
 	AS RETURN
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     WITH core AS (
 		SELECT 
@@ -7493,7 +7496,7 @@ CREATE PROC dbo.establish_directory
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
 	IF NULLIF(@TargetDirectory, N'') IS NULL BEGIN 
         SET @Error = N'The @TargetDirectory parameter for dbo.establish_directory may NOT be NULL or empty.';
@@ -7558,7 +7561,7 @@ CREATE PROC dbo.[load_header_details]
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- TODO: 
 	--		make sure file/path exists... 
@@ -7690,7 +7693,7 @@ CREATE PROC dbo.load_backup_database_names
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -7780,7 +7783,7 @@ CREATE PROC dbo.shred_string
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @rows table ( 
 		[row_id] int,
@@ -7892,7 +7895,7 @@ CREATE PROC dbo.[get_executing_dbname]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     DECLARE @output sysname;
     DECLARE @resultCount int;
@@ -7955,7 +7958,7 @@ CREATE PROC dbo.[load_id_for_normalized_name]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @targetDatabase sysname, @targetSchema sysname, @targetObjectName sysname;
 	DECLARE @targetObjectId int;
@@ -8019,7 +8022,7 @@ AS
 	SET NOCOUNT ON; 
 	SET ANSI_WARNINGS OFF;  -- for NULL/aggregates
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     -----------------------------------------------------------------------------
     -- Dependencies Validation:
@@ -8471,7 +8474,7 @@ CREATE PROC dbo.[log_backup_history_detail]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF (SELECT COUNT(*) FROM @ExecutionDetails) <> 1 BEGIN 
 		RAISERROR(N'Invalid Configuration. @ExecutionDetails can only, ever, contain a single row at a time.', 16, 1);
@@ -8587,7 +8590,7 @@ CREATE PROC dbo.[validate_retention]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Retention = UPPER(NULLIF(@Retention, N''));
 
@@ -8686,7 +8689,7 @@ CREATE PROC [dbo].[remove_backup_files]
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -9203,7 +9206,7 @@ CREATE PROC dbo.[remove_offsite_backup_files]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF UPPER(@OffSiteRetention) = N'{INFINITE}' BEGIN 
 		PRINT N'-- {INFINITE} retention detected. Terminating off-site cleanup process.';
@@ -9250,7 +9253,7 @@ CREATE PROC dbo.backup_databases
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @CopyToBackupDirectory = NULLIF(@CopyToBackupDirectory, N'');
 	SET @OffSiteBackupPath = NULLIF(@OffSiteBackupPath, N'');
@@ -9991,7 +9994,7 @@ ALTER DATABASE ' + QUOTENAME(@currentDatabase) + N' SET SINGLE_USER WITH ROLLBAC
 				SET @command = N'Write-S3Object -BucketName ''' + @cloudBucketName + N''' -Key ''' + REPLACE(@cloudFullFileKey, N'\', N'/') + N''' -File ''' + @backupPath + N'\' + @backupName + N''' -ConcurrentServiceRequest 2';
 			  END;
 			ELSE BEGIN 
-				SET @cloudExecutionType = N'SHELL';
+				SET @cloudExecutionType = N'PS';
 				SET @cloudfullOffSitePath = N'B2::' + @cloudBucketName + N':' + @cloudFullFileKey;
 				SET @command = N'C:\Perflogs\b2.exe file upload --no-progress --threads 2 "' + @cloudBucketName + N'" "' + @backupPath + N'\' + @backupName + N'" "' + REPLACE(@cloudFullFileKey, N'\', N'/') + N'"';
 			END;
@@ -10464,7 +10467,7 @@ CREATE PROC dbo.[create_code_formatfile]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @binary varbinary(MAX) = (SELECT [code] FROM dbo.[code_library] WHERE [library_key] = N'BCP_FMT_FILE');
 
@@ -10491,7 +10494,7 @@ CREATE PROC dbo.[codelibrary_file]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF NOT EXISTS (SELECT NULL FROM dbo.[code_library] WHERE [library_id] = @LibraryId) BEGIN
 		RAISERROR(N'Requested ResourceID: [%d] not found.', 16, 1, @LibraryId);
@@ -10522,7 +10525,7 @@ CREATE PROC dbo.[initialize_codelibrary]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @settingsKey sysname = N'code_library_enabled';
 	IF EXISTS (SELECT NULL FROM dbo.[settings] WHERE [setting_key] = @settingsKey AND [setting_value] = N'1') BEGIN
@@ -10710,7 +10713,7 @@ CREATE PROC dbo.[update_server_name]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @currentHostNameInWindows sysname;
 	DECLARE @serverNameFromSysServers sysname; 
@@ -10758,7 +10761,7 @@ CREATE PROC dbo.[force_removal_of_tempdb_file]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @FileName = NULLIF(@FileName, N'');
 	SET @Force = NULLIF(@Force, N'');
@@ -10949,7 +10952,7 @@ CREATE PROC dbo.[configure_tempdb_files]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDataFilePath	= NULLIF(@TargetDataFilePath, N'');
 	SET @TargetLogFilePath	= NULLIF(@TargetLogFilePath, N'');
@@ -11168,7 +11171,7 @@ CREATE PROC dbo.script_server_configuration
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	-- meta / formatting: 
@@ -11597,7 +11600,7 @@ CREATE PROC dbo.export_server_configuration
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -11822,7 +11825,7 @@ CREATE PROC dbo.[backup_server_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @CertificateName = NULLIF(@CertificateName, N'');
 	SET @BackupDirectory = NULLIF(@BackupDirectory, N'');
@@ -11969,7 +11972,7 @@ CREATE PROC dbo.[create_server_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @MasterKeyEncryptionPassword = NULLIF(@MasterKeyEncryptionPassword, N'');
 	SET @CertificateName = NULLIF(@CertificateName, N'');
@@ -12119,7 +12122,7 @@ CREATE PROC dbo.[restore_server_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @OriginalCertificateName = NULLIF(@OriginalCertificateName, N'');
 	SET @CertificateAndKeyRootDirectory = NULLIF(@CertificateAndKeyRootDirectory, N'');
@@ -12280,7 +12283,7 @@ CREATE PROC dbo.[configure_instance]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -12389,7 +12392,7 @@ CREATE PROC dbo.configure_database_mail
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 
 	SET @SmptUserName = NULLIF(@SmptUserName, N'');
@@ -12612,7 +12615,7 @@ CREATE PROC dbo.[enable_alerts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     -- TODO: verify that @OperatorName is a valid operator.
 
@@ -12724,7 +12727,7 @@ CREATE PROC dbo.[enable_alert_filtering_x]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF UPPER(@TargetAlerts) NOT IN (N'SEVERITY', N'IO', N'SEVERITY_AND_IO') BEGIN 
 		RAISERROR('Allowed inputs for @Target Alerts are { SEVERITY | IO | SEVERITY_AND_IO }. Specific alerts my be removed from targeting via @ExcludedAlerts.', 16, 1);
@@ -12952,7 +12955,7 @@ CREATE PROC dbo.[manage_server_history]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	-- TODO: validate inputs... 
 
@@ -13326,7 +13329,7 @@ CREATE PROC dbo.[enable_disk_monitoring]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- TODO: validate inputs... 
 	
@@ -13516,7 +13519,7 @@ CREATE PROC dbo.[create_backup_jobs]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -13914,7 +13917,7 @@ CREATE PROC dbo.[create_restore_test_job]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- TODO: validate inputs... 
 	SET @TimeZoneForUtcOffset = NULLIF(@TimeZoneForUtcOffset, N'');
@@ -14095,7 +14098,7 @@ CREATE PROC dbo.[create_index_maintenance_jobs]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	-- Validate Inputs: 
 	SET @DailyJobRunsOnDays = ISNULL(NULLIF(@DailyJobRunsOnDays, N''), N'M,W,F');
@@ -14323,7 +14326,7 @@ CREATE PROC dbo.[create_consistency_checks_job]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExecutionDays = ISNULL(NULLIF(@ExecutionDays, N''), N'M, W, F, Su');
 	SET @JobName = ISNULL(NULLIF(@JobName, N''), N'Database Consistency Checks');
@@ -14513,7 +14516,7 @@ CREATE PROC dbo.[define_masterkey_encryption]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF NULLIF(@BackupPath, N'') IS NOT NULL BEGIN 
 		IF NULLIF(@BackupEncryptionPassword, N'') IS NULL BEGIN 
@@ -14585,7 +14588,7 @@ CREATE PROC dbo.[script_dbfile_movement_template]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 	SET @TargetFiles = NULLIF(@TargetFiles, N'');
@@ -14776,7 +14779,7 @@ CREATE PROC dbo.[script_login]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @name sysname, @loginType nvarchar(60);
 
@@ -14876,7 +14879,7 @@ CREATE PROC dbo.[script_server_role]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF NOT EXISTS (SELECT NULL FROM sys.[server_principals] WHERE [name] = @RoleName AND [type] = 'R' AND [is_fixed_role] = 0) BEGIN 
 		DECLARE @message nvarchar(MAX) = N'-- No Server Role matching the name: [' + @RoleName + N'] exists on the current server.';
@@ -15073,7 +15076,7 @@ CREATE PROC dbo.[script_logins]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	SET @ExcludedLogins = NULLIF(@ExcludedLogins, N'');
 
 	DECLARE @ingnoredLogins table (
@@ -15187,7 +15190,7 @@ CREATE PROC dbo.[fix_orphaned_users]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	IF NULLIF(@TargetDatabases,'') IS NULL SET @TargetDatabases = N'{ALL}';
 	SET @ExcludedDatabases = NULLIF(@ExcludedDatabases, N'');
 	SET @ExcludedLogins = NULLIF(@ExcludedLogins, N'');
@@ -15385,7 +15388,7 @@ CREATE PROC dbo.[drop_orphaned_users]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExcludedUsers = NULLIF(@ExcludedUsers, N'');
 
@@ -15505,7 +15508,7 @@ CREATE PROC dbo.export_server_logins
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Dependencies Validation:
@@ -15763,7 +15766,7 @@ CREATE PROC dbo.[prevent_user_access]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDatabases = ISNULL(NULLIF(@TargetDatabases, N''), N'{ALL}');
 	SET @ExcludedDatabases = NULLIF(@ExcludedDatabases, N'');
@@ -16136,7 +16139,7 @@ CREATE PROC dbo.[script_security_mappings]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TargetDatabases = ISNULL(NULLIF(@TargetDatabases, N''), N'{ALL}');
 	SET @ExcludedDatabases = NULLIF(@ExcludedDatabases, N'');
@@ -16325,7 +16328,7 @@ CREATE PROC dbo.[import_security_mappings]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExcludedDatabases = NULLIF(@ExcludedDatabases, N'');
 	SET @ExcludedLogins = NULLIF(@ExcludedLogins, N'');
@@ -16650,7 +16653,7 @@ CREATE PROC dbo.[script_server_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @private_key_password = NULLIF(@private_key_password, N'');
 
@@ -16720,7 +16723,7 @@ CREATE PROC dbo.[restore_encoded_certificate]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @private_key_password = NULLIF(@private_key_password, N'');
 
@@ -16887,7 +16890,7 @@ RETURNS datetime
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -17003,7 +17006,7 @@ CREATE PROC dbo.[report_rpo_restore_violations]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDatabases = ISNULL(NULLIF(@TargetDatabases, N''), N'{ALL}');
 	SET @Scope = ISNULL(NULLIF(@Scope, N''), N'WEEK');
@@ -17172,7 +17175,7 @@ CREATE PROC dbo.restore_databases
 AS
     SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @IfTargetExists = UPPER(ISNULL(@IfTargetExists, N'THROW'));
 
@@ -18690,7 +18693,7 @@ CREATE PROC dbo.copy_database
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF NULLIF(@SourceDatabaseName,'') IS NULL BEGIN
 		RAISERROR('@SourceDatabaseName cannot be Empty/NULL. Please specify the name of the database you wish to copy (from).', 16, 1);
@@ -18875,7 +18878,7 @@ CREATE PROC dbo.[apply_logs]
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     -----------------------------------------------------------------------------
     -- Dependencies Validation:
@@ -19524,7 +19527,7 @@ CREATE PROC dbo.list_recovery_metrics
 AS 
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     -----------------------------------------------------------------------------
     -- Validate Inputs: 
@@ -19865,7 +19868,7 @@ CREATE PROC dbo.[list_top]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	SET @TopRequests = ISNULL(@TopRequests, 20);
 	
 	SELECT
@@ -19962,7 +19965,7 @@ AS
 		RETURN -1;
 	END;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	CREATE TABLE #core (
 		[row_source] sysname NOT NULL,
@@ -20517,7 +20520,7 @@ CREATE PROC dbo.[list_parallel_processes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SELECT 
 		[spid] [session_id],
@@ -20614,7 +20617,7 @@ CREATE PROC dbo.list_transactions
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	CREATE TABLE #core (
 		[row_number] int IDENTITY(1,1) NOT NULL,
@@ -21078,7 +21081,7 @@ CREATE PROC dbo.[list_collisions]
 AS 
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF NULLIF(@TargetDatabases, N'') IS NULL
 		SET @TargetDatabases = N'{ALL}';
@@ -21443,7 +21446,7 @@ CREATE PROC dbo.[list_cpu_history]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @LastNMinutesOnly = ISNULL(@LastNMinutesOnly, 256); 
 
@@ -21557,7 +21560,7 @@ CREATE PROC dbo.[initialize_migration]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Databases = NULLIF(@Databases, N'');
 	SET @FinalBackupType = ISNULL(NULLIF(@FinalBackupType, N''), N'LOG');
@@ -21865,7 +21868,7 @@ CREATE PROC dbo.[finalize_migration]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Databases = NULLIF(@Databases, N'');
 	SET @Priorities = NULLIF(@Priorities, N'');
@@ -22211,7 +22214,7 @@ CREATE PROC dbo.[disable_jobs]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExcludedJobs = NULLIF(@ExcludedJobs, N'');
 	SET @PrintOnly = ISNULL(@PrintOnly, 1);
@@ -22300,7 +22303,7 @@ CREATE PROC dbo.[disable_logins]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExcludedLogins = NULLIF(@ExcludedLogins, N'');
 	SET @ExcludeSaLogin = ISNULL(@ExcludeSaLogin, 1);
@@ -22416,7 +22419,7 @@ CREATE PROC dbo.[script_job_states]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @crlf nchar(2) = NCHAR(13) + NCHAR(10);
 	DECLARE @enabled nchar(3) = N'[+]';
@@ -22526,7 +22529,7 @@ CREATE PROC dbo.[script_login_states]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @crlf nchar(2) = NCHAR(13) + NCHAR(10);
 	DECLARE @enabled nchar(3) = N'[+]';
@@ -22630,30 +22633,18 @@ IF OBJECT_ID('dbo.[running_jobs]','P') IS NOT NULL
 	DROP PROC dbo.[running_jobs];
 GO
 
-
 CREATE PROC dbo.[running_jobs]
 	@start								datetime				= NULL, 
 	@end								datetime				= NULL, 
 	@jobs								nvarchar(MAX)			= NULL, 
     @serialized_output					xml						= N'<default/>'			OUTPUT			
 AS
-	
-	RAISERROR('Sorry. The S4 stored procedure dbo.running_jobs is NOT supported on SQL Server 2008/2008R2 instances.', 16, 1);
-	RETURN -100;
-GO
-
-DECLARE @running_jobs nvarchar(MAX) = N'ALTER PROC dbo.[running_jobs]
-	@start								datetime				= NULL, 
-	@end								datetime				= NULL, 
-	@jobs								nvarchar(MAX)			= NULL, 
-    @serialized_output					xml						= N''<default/>''			OUTPUT			
-AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
-	SET @start = NULLIF(@start, N'''');  -- can''t be the case with this as a datetime ... but once I change this to a timespan or whatever... then it''ll be sysname. 
-	SET @jobs = NULLIF(@jobs, N'''');
+	SET @start = NULLIF(@start, N'');  -- can't be the case with this as a datetime ... but once I change this to a timespan or whatever... then it'll be sysname. 
+	SET @jobs = NULLIF(@jobs, N'');
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Validation:
@@ -22664,14 +22655,14 @@ AS
 		  END;
 		ELSE BEGIN
 			IF @end < @start BEGIN
-				RAISERROR(''Parameter Value for @end must be greater than (or equal to) Parameter Value for @start.'', 16, 1);
+				RAISERROR('Parameter Value for @end must be greater than (or equal to) Parameter Value for @start.', 16, 1);
 				RETURN -2;		
 			END;
 		END;
 	  END;
 	ELSE BEGIN
 		IF @end is NOT NULL BEGIN
-			RAISERROR(''Parameter Value for @start must be specified if Parameter Value for @end is specified.'', 16, 1);
+			RAISERROR('Parameter Value for @start must be specified if Parameter Value for @end is specified.', 16, 1);
 			RETURN -3;		
 		END;
 	END;
@@ -22724,7 +22715,7 @@ AS
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Time-Bounded Jobs:
 	--
-	-- NOTE: msdb..sysjobhistory.run_date is ... stupidly an int. So, we''ll ''CAST'' @start to int to avoid any implicit conversions.
+	-- NOTE: msdb..sysjobhistory.run_date is ... stupidly an int. So, we'll 'CAST' @start to int to avoid any implicit conversions.
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
 	DECLARE @startInt int = CAST(CONVERT(char(8), DATEADD(DAY, 0 - 1, @start), 112) AS int);
 
@@ -22734,8 +22725,8 @@ AS
 			job_id, 
 			step_id,
 			step_name, 
-			CAST((LEFT(run_date, 4) + ''-'' + SUBSTRING(CAST(run_date AS char(8)),5,2) + ''-'' + RIGHT(run_date,2) + '' '' + LEFT(REPLICATE(''0'', 6 - LEN(run_time)) + CAST(run_time AS varchar(6)), 2) + '':'' + SUBSTRING(REPLICATE(''0'', 6 - LEN(run_time)) + CAST(run_time AS varchar(6)), 3, 2) + '':'' + RIGHT(REPLICATE(''0'', 6 - LEN(run_time)) + CAST(run_time AS varchar(6)), 2)) AS datetime) AS [start_time],
-			RIGHT((REPLICATE(N''0'', 6) + CAST([run_duration] AS sysname)), 6) [duration]
+			CAST((LEFT(run_date, 4) + '-' + SUBSTRING(CAST(run_date AS char(8)),5,2) + '-' + RIGHT(run_date,2) + ' ' + LEFT(REPLICATE('0', 6 - LEN(run_time)) + CAST(run_time AS varchar(6)), 2) + ':' + SUBSTRING(REPLICATE('0', 6 - LEN(run_time)) + CAST(run_time AS varchar(6)), 3, 2) + ':' + RIGHT(REPLICATE('0', 6 - LEN(run_time)) + CAST(run_time AS varchar(6)), 2)) AS datetime) AS [start_time],
+			RIGHT((REPLICATE(N'0', 6) + CAST([run_duration] AS sysname)), 6) [duration]
 		FROM 
 			msdb.dbo.[sysjobhistory] 
 		WHERE 
@@ -22760,7 +22751,7 @@ AS
 			step_name, 
 			start_time, 
 			DATEADD(SECOND, CASE WHEN total_seconds = 0 THEN 1 ELSE [ends].[total_seconds] END, start_time) end_time, 
-			LEAD(step_id) OVER (PARTITION BY job_id ORDER BY instance_id) [next_job_step_id]  -- note, this isn''t 2008 compat... (and ... i don''t think i care... )
+			LEAD(step_id) OVER (PARTITION BY job_id ORDER BY instance_id) [next_job_step_id]  -- note, this isn't 2008 compat... (and ... i don't think i care... )
 		FROM 
 			ends
 	)
@@ -22775,7 +22766,7 @@ AS
 		[n].[end_time]
 	FROM 
 		normalized n
-		LEFT OUTER JOIN msdb.dbo.[sysjobs] j ON [n].[job_id] = [j].[job_id] -- allow this to be NULL - i.e., if we''re looking for a job that ran this morning at 2AM, it''s better to see that SOMETHING ran other than that a Job that existed (and ran) - but has since been deleted - ''looks'' like it didn''t run.
+		LEFT OUTER JOIN msdb.dbo.[sysjobs] j ON [n].[job_id] = [j].[job_id] -- allow this to be NULL - i.e., if we're looking for a job that ran this morning at 2AM, it's better to see that SOMETHING ran other than that a Job that existed (and ran) - but has since been deleted - 'looks' like it didn't run.
 		LEFT OUTER JOIN msdb.dbo.[sysjobsteps] js ON [n].[job_id] = [js].[job_id] AND n.[step_id] = js.[step_id]
 	WHERE
 		[n].[step_id] <> 0 AND ( 
@@ -22798,10 +22789,10 @@ JOB_PREDICATES:
 	IF @jobs IS NOT NULL BEGIN
 		INSERT INTO #ts_cp_jobs ([job], [exclude]) 
 		SELECT 
-			CASE WHEN [result] LIKE N''-%'' THEN RIGHT([result], LEN([result]) -1) ELSE [result] END [job], 
-			CASE WHEN [result] LIKE N''-%'' THEN 1 ELSE 0 END [exclude]	
+			CASE WHEN [result] LIKE N'-%' THEN RIGHT([result], LEN([result]) -1) ELSE [result] END [job], 
+			CASE WHEN [result] LIKE N'-%' THEN 1 ELSE 0 END [exclude]	
 		FROM 
-			[dbo].[split_string](@jobs, N'','', 1);
+			[dbo].[split_string](@jobs, N',', 1);
 
 		IF EXISTS (SELECT NULL FROM [#ts_cp_jobs] WHERE exclude = 0) BEGIN
 			DELETE [x]
@@ -22836,17 +22827,17 @@ JOB_PREDICATES:
 				[start_time],
 				[end_time], 
 				CASE 
-					WHEN @currentlyRunning = 1 THEN N''➡️➡️''
-					WHEN [start_time] < @start AND [end_time] < @end THEN N''➡️⏹️''
-					WHEN [start_time] < @start AND [end_time] > @end THEN N''➡️➡️''
-					WHEN [start_time] >= @start AND [end_time] > @end THEN N''⏹️➡️''
-					ELSE N''⏹️⏹️''
+					WHEN @currentlyRunning = 1 THEN N'➡️➡️'
+					WHEN [start_time] < @start AND [end_time] < @end THEN N'➡️⏹️'
+					WHEN [start_time] < @start AND [end_time] > @end THEN N'➡️➡️'
+					WHEN [start_time] >= @start AND [end_time] > @end THEN N'⏹️➡️'
+					ELSE N'⏹️⏹️'
 				END [bounds]
 			FROM 
 				[#RunningJobs] 
 			ORDER BY 
 				[start_time]
-			FOR XML PATH(N''job''), ROOT(N''jobs'')
+			FOR XML PATH(N'job'), ROOT(N'jobs')
 		);
 
 		RETURN 0;
@@ -22863,11 +22854,11 @@ JOB_PREDICATES:
         [start_time],
 		[end_time],
 		CASE 
-			WHEN @currentlyRunning = 1 THEN N''➡️➡️''
-			WHEN [start_time] < @start AND [end_time] < @end THEN N''➡️⏹️''
-			WHEN [start_time] < @start AND [end_time] > @end THEN N''➡️➡️''
-			WHEN [start_time] >= @start AND [end_time] > @end THEN N''⏹️➡️''
-			ELSE N''⏹️⏹️''
+			WHEN @currentlyRunning = 1 THEN N'➡️➡️'
+			WHEN [start_time] < @start AND [end_time] < @end THEN N'➡️⏹️'
+			WHEN [start_time] < @start AND [end_time] > @end THEN N'➡️➡️'
+			WHEN [start_time] >= @start AND [end_time] > @end THEN N'⏹️➡️'
+			ELSE N'⏹️⏹️'
 		END [bounds]
 	FROM 
 		[#RunningJobs]
@@ -22875,11 +22866,7 @@ JOB_PREDICATES:
 		[start_time];
 
 	RETURN 0;
-
- ';
-
-IF (SELECT dbo.get_engine_version())> 10.5 
-	EXEC sp_executesql @running_jobs;
+GO
 
 -----------------------------------
 USE [admindb];
@@ -22894,7 +22881,7 @@ RETURNS table
 AS
     RETURN
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
 	WITH specifications AS (
 		SELECT 
@@ -23046,7 +23033,7 @@ RETURNS bit
 	WITH RETURNS NULL ON NULL INPUT
 AS 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	BEGIN;
 		
@@ -23089,7 +23076,7 @@ CREATE PROC dbo.[translate_program_name_to_agent_job]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     DECLARE @jobID uniqueidentifier;
 
@@ -23139,7 +23126,7 @@ CREATE PROC dbo.[get_last_job_completion]
 AS
     SET NOCOUNT ON; 
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     IF NULLIF(@JobName, N'') IS NULL AND @JobID IS NULL BEGIN 
         RAISERROR(N'Please specify either the @JobName or @JobID parameter to execute.', 16, 1);
@@ -23217,7 +23204,7 @@ CREATE PROC dbo.[get_last_job_completion_by_session_id]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     DECLARE @success int = -1;
     DECLARE @jobName sysname; 
@@ -23269,7 +23256,7 @@ CREATE PROC dbo.[jobstep_body_alter]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	/* Verify that Job + Step Exist */
 	DECLARE @jobID uniqueidentifier;
@@ -23328,7 +23315,7 @@ CREATE PROC dbo.[jobstep_body_get]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	/* Verify that Job + Step Exist */
 	DECLARE @jobID uniqueidentifier;
@@ -23376,20 +23363,22 @@ CREATE PROC dbo.[aggregated_errorlog]
 	@top								int				= 100,
 	@start								datetime		= NULL, 
 	@end								datetime		= NULL, 
-	--@messages							nvarchar(MAX)	= NULL,			-- EITHER: a) exact text to include or -exclude and/or b) {tokens} or {types-of} {errors} to include or -exclude. 
+	@messages							nvarchar(MAX)	= NULL,			-- EITHER: a) exact text to include or -exclude and/or b) {tokens} or {types-of} {errors} to include or -exclude. 
 	@serialized_output					xml				= N'<default/>'	    OUTPUT		
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @top = ISNULL(@top, 100);
+	SET @messages = NULLIF(@messages, N'');
 
 	CREATE TABLE #event_log_entries (
 		[row_number] int IDENTITY(1,1) NOT NULL,
 		[log_date] datetime NOT NULL,
 		[process_info] sysname NOT NULL,
-		[text] varchar(2048) NOT NULL
+		[text] varchar(2048) NOT NULL, 
+		[status] sysname NOT NULL
 	);
 
 	IF @event_data IS NULL BEGIN 
@@ -23399,135 +23388,130 @@ AS
 			@serialized_output = @event_data OUTPUT; 		
 	END;
 
-	INSERT INTO [#event_log_entries] ([log_date], [process_info], [text])
+	INSERT INTO [#event_log_entries] ([log_date], [process_info], [text], [status])
 	SELECT 
 		 [log_date],
 		 [process_info],
-		 [text]
+		 [text], 
+		 N'' [status]
 	FROM 
 		dbo.[log_events_data](@event_data)
 	ORDER BY 
 		[row_id];
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
-	-- Bulk Cleanup / Exclusions:
+	-- Explicitly Specified Messages:
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
-	-- TODO: 
-	--		really need to 'standardize' or tokenize content here.. 
-	--			e.g., 
-	--				anything inside of () should be tokenized?
-	--				anything inside of '' should be tokenized? 
-	--				ditto ... [] ... and any other 'common pattern' that SQL Server uses to identify SPECIFICS/DETAILS vs the overall error-message.
-	--				any DATABASE_NAME (i.e., from sys.databases) should be converted to {DB_NAME} or some similar token. 
-	--			doing this would make aggregation soo much better. 
-	--		i just need a highly performant approach to this. 
-	--		and... this MIGHT be the 'way' - at least for DB names: 
-	--			https://dba.stackexchange.com/questions/326477/replace-specific-string-with-blank-even-if-partial-match-with-another-column-val/326480#326480
+	IF @messages IS NOT NULL BEGIN
 
-	-- ALSO. 
-	--	is there a way to 'collapse' errors? 
-	--		eg. if the ENTIRE ENTRY or [text] is something like: Error: 17836, Severity: 20, State: 14.
-	--		can i ALWAYS (1000000000% confidence) assume that the preceding (or maybe the following?) entry is the message? 
-	--			e.g., 18456s always work 'this way' - you get the error, then a message with the details. 
-	--			i just don't THINK I can 10000% assume thread-safety here (though... I guess I could LINK via the [process_info] column? that should... be safe (i.e., that and [log_date])? 
-	--		and/or ... another thing to think on: ... maybe replace and/or augment something like "Error: 17836, Severity: 20, State: 14." with ... a lookup against sys.messasges WHERE message_id = xxx and lcid = 1033 or whatever?
+		CREATE TABLE #message_predicates(
+			[row_id] int IDENTITY(1,1) NOT NULL,
+			[message] nvarchar(MAX) NOT NULL, 
+			[exclude] bit NOT NULL
+		);
+
+		INSERT INTO #message_predicates ([message], [exclude])
+		SELECT 
+			CASE WHEN [result] LIKE N'-%' THEN RIGHT([result], LEN([result]) -1) ELSE [result] END [message], 
+			CASE WHEN [result] LIKE N'-%' THEN 1 ELSE 0 END [exclude]	
+		FROM 
+			dbo.[split_string](@messages, N',', 1);
+
+		IF EXISTS (SELECT NULL FROM [#message_predicates] WHERE exclude = 0) BEGIN
+			UPDATE [#event_log_entries]
+			SET
+				[status] = N'EXPLICIT_INCLUDE'
+			WHERE
+				EXISTS (
+					SELECT NULL
+					FROM [#message_predicates] [mp]
+					WHERE [mp].[exclude] = 0 AND [#event_log_entries].[text] LIKE N'%' + [mp].[message] + N'%'
+			);
+		END;
+		
+		IF EXISTS (SELECT NULL FROM [#message_predicates] WHERE [exclude] = 1) BEGIN
+			DELETE FROM [#event_log_entries]
+			WHERE
+				EXISTS (
+					SELECT NULL
+					FROM [#message_predicates] [mp]
+					WHERE [mp].[exclude] = 1 AND [#event_log_entries].[text] LIKE N'%' + [mp].[message] + N'%'
+			);
+		END;
+	END;
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Remove Hard-Coded Noise: 
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'RemoveStaleDbEntries: Cleanup of stale DB entries%'; -- https://www.notion.so/overachiever/Hybrid-BufferPool-2d85380af00e80be9cb8e1a26ea1f4ad?source=copy_link#2d85380af00e806ea6a9d5585cb4b93b
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Remove Optional / Configured Noise:
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	-- hard-coded for now, but vNEXT will pull the 'pattern' / suffix for DB-restore-tests from dbo.options/dbo.settings. 
+-- NOTE: once the equivalent of '%_s4test%' is pulled from dbo.settings, I can, probably, remove all of the distinct 'types' of statements below and simply DELETE any mention of that <suffix>?
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Starting up database%_s4test%';
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Restore is complete on database%_s4test%';
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Setting database option SINGLE_USER to ON%_s4test%';
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'% transactions rolled % in database%_s4test%';  -- forward OR back 
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'CHECKDB for database %_s4test% finished without errors %';
+
+
+-- TODO: need to create a 'set' of filters for {VSS_SNAPSHOT} or some similar 'token'. Which'll include these exclusions: 
+	-- @messages = N'-Database % originally suspended for snapshot backup % resumed in session %, -I/O was resumed on database%, -I/O is frozen on database%'
+
+
+
+-- TODO: hmmm: The database 'DRR_s4test' is marked RESTORING and is in a state that does not allow recovery to be run.
+	-- seems like a PROBLEM to me - i.e., why can';t recovery be run? ... 
+
+-- TODO: make sure I want to disable this ... i.e., in some cases this'll be a perf concern/issue ... 
+	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Parallel redo is % for database%_s4test%';
+
+
+	-- IF (SELECT some setting from dbo.settings FOR 'ignore service broker noise' exists) BEGIN 
+	--	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'The Service Broker endpoint is in disabled or stopped state.%';
+	--		OR ... ... [started state/etc.]
+	-- END;
+
+
+	-- IF (SELECT some setting from dbo.settings FOR 'ignore xdesid noise' exists) BEGIN
+	--	DELETE FROM [#event_log_entries] WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Found abnormal XdesId %';
+				--Found abnormal XdesId [118641192:0] on page [1:249786], slot 0, Max XdesId [118193832:0], forceStrip 0
+				--	VERY, VERY little info on these via google.
+				--		Gemini tends to think these are related to: replication, CDC, corruption, snapshot-isolation/version-store. 
+				--		NONE of which are a GOOD THING(TM) to have go more or less unnoticed in the logs. 
+				--	Teh Googlez: 
+				--		https://www.google.com/search?q=sql+server+%22found+abnormal+XdesId%22&oq=sql+server+%22found+abnormal+XdesId%22&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIKCAEQABiiBBiJBTIKCAIQABiABBiiBDIKCAMQABiiBBiJBTIKCAQQABiABBiiBDIKCAUQABiiBBiJBTIGCAYQRRhA0gEJMTQyNjRqMGoxqAIAsAIA&sourceid=chrome&ie=UTF-8
+	-- END;
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Collapse / Aggregate:
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	-- buffer pool scans: 
+	-- Only, there are a number of 'causes' for these: https://learn.microsoft.com/en-us/troubleshoot/sql/database-engine/performance/buffer-pool-scan-runs-slowly-large-memory-machines
+	--  ideally, I want these 'aggregated' by DBID and 'OperationType'. 
+	--		that'd be dope ... vs just "lumping" all of these together
+	--			e.g., I could easily collapse any/all instances of "Buffer Pool scane took % seconds: database ID %, command '%" down to just "Buffer Pool scan..." 
+	--				but I lose a lot of precision there. 
+
+	-- similar to the above, I need to 'aggregate' on these types of event-entries: 
+	--		https://seangallardy.com/error-8474-state-11-17836-state-20-9642-state-3-and-your-companys-need-to-incessantly-scan-for-vulnerable-ports/ 
+	--		i.e., i typically exclude these ANYHOW from most servers in terms of 'severity alerts' ... but need to aggregate on them here - to get a sense
+	--			for how FREQUENT these are. a few typically = secops 
+
+
+	
+	UPDATE [#event_log_entries] SET [text] = N'Process ID X was killed by hostname Y...' WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'Process ID % was killed by hostname %';
+	UPDATE [#event_log_entries] SET [text] = N'There have been X misaligned log IOs which required falling back to synchronous IO...' WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'There have been % misaligned log IOs which required falling back to synchronous IO%';
+
+	-- https://dba.stackexchange.com/questions/64470/bobmgrgetbuf-sort-big-output-buffer-write-not-complete-after-60-seconds
+	UPDATE [#event_log_entries] SET [text] = N'SQL Server has encountered X occurance(s) of I/O requests taking longer than Y seconds' WHERE [status] <> N'EXPLICIT_INCLUDE' AND [text] LIKE N'SQL Server has encountered % occurance(s) of I/O requests taking longer than % seconds%';
 
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
-	-- Explicit Problems / Tasks to Address:
+	-- Project or Return:
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
-
-/*---------------------------------------------------------------------------------------------------------------------------------------------------
-	-- OTHER things to look for within the logs: 
-	--		A. N'Setting database option %' for any database NOT LIKE N'%s4test'; -- i.e., want to see what changes are/were made to prod dbs/etc. 
-	--			IN FACT. I can (and probably should - by this point) DELETE from [#event_log_entries] WHERE [text] LIKE N'%s4test'; 
-	--				and, sigh, guess I should a) move this 'suffix' into dbo.settings ... and pull from settings for this via dbo.restore_tests ... etc. 
-	--				DOING this will ALSO make backup EXCLUSIONS cleaner/easier as well - i.e., exclude this suffix ... as defined in dbo.settings - across the board.
-	--		B. N'Buffer Pool scan took %' ... I think. (though, looks like a decent number of these occur during DBCC checks.)	
-				-- yeah. seeing them fairly consistently on X3-SQL2 during DBCC checks (only). BUT... there's some semi-decent mem pressure on that server. 
-	--		C. Patches? (i.e., CU installation?) 
-	--				I THINK that CUs getting installed CAN be seen with an entry that looks similar to this: 
-	--					N'Command Line Startup Parameters:
-							 -s "MSSQLSERVER"
-							 -m "SqlSetup"
-							 -T 4022
-							 -T 4010
-							 -T 1905
-							 -T 3701
-							 -T 8015'  -- with the key being the -m switch - i.e., the -m swithc is the one that a) knocks into single-user and b) specifies the NAME of the ONLY app that can connect. 
-				Translation, the COUNT of [text] LIKE N'%Startup Parameters%-m "SqlSetup"%-T 4022%' ... etc. 
-						- 4022 disables auto-start sprocs. 
-						- 1905 - 100% undocumented (even in ktaranov) ... 
-						- 3701 ditto
-						- 4010 ONLY allowed shared-mem connections. yeah. this is a patching. 
-						- 8015 - disable auto (soft?) numa. 
-				AND... i can GET version changes from the log - i.e, each time a LOG starts ... the version is dumped ... 
-			D. "Process ID 52 was killed by hostname SDC-DEV-01, host process ID 16328."
-			E. "Unsafe assembly 'ionic.zip, version=0.0.0.0, culture=neutral, publickeytoken=null, processorarchitecture=msil' loaded into appdomain 11 (SimpsonMPProdWTS.dbo[runtime].15)." 
-					yeah. i should totally be looking at aggregating these and returning the count of these in the log. 
-					Sadly. I should ALSO be able to run these through a LIST of 'known' (not trusted but ..."don't bother me about these") unsafe assemblies - stored in dbo.settings
-						and... maybe I should aggregate and report on total number of 'known' as well. e.g., "480 known/ignored unsafe" could be a row along with '13x 'ionic.zip' as "unsafe assemblies" data
-						and then ONLY ALERT on anything NOT in the 'known'. 
-
-			F. Bletch. 
-				Finding these (gobs of them) on IME server: 
-					Found abnormal XdesId [118641192:0] on page [1:249786], slot 0, Max XdesId [118193832:0], forceStrip 0
-					VERY, VERY little info on these via google.
-						Gemini tends to think these are related to: replication, CDC, corruption, snapshot-isolation/version-store. 
-						NONE of which are a GOOD THING(TM) to have go more or less unnoticed in the logs. 
-					Teh Googlez: 
-						https://www.google.com/search?q=sql+server+%22found+abnormal+XdesId%22&oq=sql+server+%22found+abnormal+XdesId%22&gs_lcrp=EgRlZGdlKgYIABBFGDkyBggAEEUYOTIKCAEQABiiBBiJBTIKCAIQABiABBiiBDIKCAMQABiiBBiJBTIKCAQQABiABBiiBDIKCAUQABiiBBiJBTIGCAYQRRhA0gEJMTQyNjRqMGoxqAIAsAIA&sourceid=chrome&ie=UTF-8
-
-
-			G. Error ID 18210. This is a backup failure. 
-				I don't REALLY need this on any box that _I_ manage - as MY backups SHOULD catch this. 
-				The rub is that ... this is a good 'takeover' detail to be aware of - i.e., when taking over a new box. 
-
-			H. This guy: https://dba.stackexchange.com/questions/64470/bobmgrgetbuf-sort-big-output-buffer-write-not-complete-after-60-seconds
-				I'm seeing this on ITS SQL3. 
-					Gobs-ish of them. Well, 14x of them in 2 weeks. so, I'm guessing it's just a QUERY FROM ABSOLUTE HELL. 
-
-			I. Need to set up something that IGNOREs these pigs: 
-				"RemoveStaleDbEntries" - and... should probably do so WITHIN dbo.aggregated_errorlog.
-				As per: 
-					https://www.notion.so/overachiever/Hybrid-BufferPool-2d85380af00e80be9cb8e1a26ea1f4ad?source=copy_link#2d85380af00e806ea6a9d5585cb4b93b
-
-			J. Think i potentially need an OPTION for/within dbo.aggregated_errorlogs to @exclude_vuln_scan_errors 
-				Thanks to crap like this: 
-					https://seangallardy.com/error-8474-state-11-17836-state-20-9642-state-3-and-your-companys-need-to-incessantly-scan-for-vulnerable-ports/
-
-				i.e., I already have a short-ish list of stupid errors thrown/caused by this kind of crap. 
-				But... this is 'yet another' and ... I think that ONCE I KNOW that an org is using these ... i should exclude these. 
-				they're just NOISE after a certain point. 
-					the rub, of course, is ... not sure how I go about tackling the CHANGE from "hey... new client/environment hwere I need to check on EVERYTHING" 
-						over to: "ah. yeah. I checked, and they're constantly running vuln scans - vs prod (sigh) - so I need to flip this bit off". 
-						Ah. I've got it:
-							The reality is that I need this to be a 'setting' in dbo.settings - more so than a @parameter. 
-			
-			L. I may want to look at REMOVING/EXCLUDING a huge number of 'noise' (i.e., NON PROBLEM) 'errors' or details for any text that: 
-				a. matches <_s4test> (by which I mean _s4Test OR THE equivalent (that I'll end up pulling from the settings table, etc.) 
-				
-				and the intersection of the above with
-				b. anything innocuous: "starting up database ... _s4test" ... "settting SINGLE_USER on _s4Test" ... etc. 
-
-
-			M.1 Definitely look for common / ugly perf warnings like: 
-				"SQL Server has encountered x occurance(s) of I/O requests taking longer than 15 seconds" 
-				AND similar problems/alerts.
-				
-			M.2 ... or 
-				There have been 718592 misaligned log IOs which required falling back to synchronous IO.  The current IO is on file D:\SQLData\operations_log26.ldf.
-
-				(NOTE: in the message above, the misaligned IOs are on a sparse file... ) 
-				
-				But... this is a similar error and ... it's NOT against a sparse file: 
-				The tail of the log for database webapi_staging is being rewritten to match the new sector size of 4096 bytes.  2560 bytes at offset 2876928 in file D:\SQLData\webapi_staging_log410.ldf will be written.
-
-			N. 
-				1660 counts of "The Service Broker endpoint is in disabled or stopped state." 
-					noise ... in most ? all ? environmetns>?
-*/
-
 	IF (SELECT dbo.is_xml_empty(@serialized_output)) = 1 BEGIN
 		
 		SELECT @serialized_output = (
@@ -23559,7 +23543,6 @@ AS
 	RETURN 0;
 GO
 
-
 -----------------------------------
 USE [admindb];
 GO
@@ -23575,7 +23558,7 @@ CREATE PROC dbo.[vlf_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Databases = ISNULL(NULLIF(@Databases, N''), N'{ALL}');
 	SET @Priorities = NULLIF(@Priorities, N'');
@@ -23708,7 +23691,7 @@ CREATE PROC dbo.[compute_details]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @signalWaits decimal(5,2);
 	SELECT 
@@ -23835,7 +23818,7 @@ CREATE PROC dbo.[disabled_constraints]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{USER}');
 	SET @priorities = NULLIF(@priorities, N'');
@@ -23943,7 +23926,7 @@ RETURNS @defaults table (
 )
 AS BEGIN 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @xml xml = (SELECT * FROM sys.databases WHERE [database_id] = @database_id FOR XML PATH(N'db'), TYPE);
 
@@ -23978,7 +23961,7 @@ CREATE PROC dbo.[database_details]
 AS 
     SET NOCOUNT ON; 
 
-    -- {{##COPYRIGHT}}
+    -- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Databases = ISNULL(NULLIF(@Databases, N''), N'{ALL}');
 	SET @Priorities = NULLIF(@Priorities, N'');
@@ -24016,14 +23999,14 @@ AS
 	END;
 
 	SET @sql = N'USE [{CURRENT_DB}];
-	INSERT INTO [#logSpace] ([database_name], [reserved_mb], [used_mb], [used_percent])
-	SELECT 
-		DB_NAME([database_id]) [database_name],
-		CAST(ROUND([total_log_size_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [reserved_mb],
-		CAST(ROUND([used_log_space_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [used_mb],
-		CAST([used_log_space_in_percent] AS decimal(5,1)) [used_percent]
-	FROM 
-		sys.[dm_db_log_space_usage]; ';
+INSERT INTO [#logSpace] ([database_name], [reserved_mb], [used_mb], [used_percent])
+SELECT 
+	DB_NAME([database_id]) [database_name],
+	CAST(ROUND([total_log_size_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [reserved_mb],
+	CAST(ROUND([used_log_space_in_bytes] / (1024. * 1024.), 1) AS decimal(24, 2)) [used_mb],
+	CAST([used_log_space_in_percent] AS decimal(5,1)) [used_percent]
+FROM 
+	sys.[dm_db_log_space_usage]; ';
 
 	CREATE TABLE #logSpace (
 		[row_id] int IDENTITY(1,1) NOT NULL,
@@ -24042,6 +24025,38 @@ AS
 	
 	IF @errors IS NOT NULL BEGIN 
 		SET @errorContext = N'Unexected error extracting log-space: ';
+		GOTO ErrorDetails;
+	END;
+
+
+	CREATE TABLE #disabled (
+		[row_id] int IDENTITY(1,1) NOT NULL,
+		[database_name] sysname NOT NULL,
+		[disabled_index_count] int NOT NULL,
+		[locks_disabled_count] int NOT NULL
+	);
+
+	SET @sql = N'USE [{CURRENT_DB}];
+INSERT INTO [#disabled] ([database_name], [disabled_index_count], [locks_disabled_count])
+SELECT 
+	N''{CURRENT_DB}'' [database_name],
+	ISNULL(SUM(CAST([is_disabled] AS int)), 0) [disabled_index_count], 
+	ISNULL(SUM(CASE WHEN CAST([allow_row_locks] AS int) = 0 OR CAST([allow_page_locks] AS int) = 0 THEN 1 ELSE 0 END), 0) [locks_disabled_count]
+FROM 
+	[sys].[indexes]
+WHERE 
+	OBJECTPROPERTYEX([object_id], N''IsMsShipped'') = 0;
+';
+
+	SET @errors = NULL;
+	EXEC dbo.[execute_per_database]
+		@Databases = @Databases,
+		@Priorities = @Priorities,
+		@Statement = @sql,
+		@Errors = @errors OUTPUT;
+	
+	IF @errors IS NOT NULL BEGIN 
+		SET @errorContext = N'Unexected error extracting disabled indexes and disable lock-options: ';
 		GOTO ErrorDetails;
 	END;
 
@@ -24075,6 +24090,8 @@ AS
 		SET @errorContext = N'Unexected error enumerating databases (for predication): ';
 		GOTO ErrorDetails;
 	END;
+
+	DECLARE @serverCompatVersion tinyint = CAST(SERVERPROPERTY(N'ProductMajorVersion') AS int) * 10;
 
 	CREATE TABLE [#intermediate] (
 		[name] [sysname] NOT NULL,
@@ -24167,6 +24184,9 @@ AS
 				+ CASE WHEN [d].[is_trustworthy_on] = 0 AND [d].[name] IN (N''msdb'') THEN N'' NOT-TRUSTWORTHY-msdb; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_parameterization_forced] = 1 THEN N'' PARAMETERIZATION_FORCED; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_auto_update_stats_async_on] = 1 THEN N'' AUTO_ASYNC_STATS; '' ELSE N'''' END 
+				+ CASE WHEN [d].[compatibility_level] <> @serverCompatVersion THEN N'' COMPAT <> SERVER; '' ELSE N'''' END
+				+ CASE WHEN [disabled].[disabled_index_count] > 0 THEN N'' DISABLED_INDEXES: '' + CAST([disabled].[disabled_index_count] AS sysname) + N''; '' ELSE N'''' END
+				+ CASE WHEN [disabled].[locks_disabled_count] > 0 THEN N'' PAGE|ROW_LOCKS_DISABLED: '' + CAST([disabled].[locks_disabled_count] AS sysname) + N''; '' ELSE N'''' END
 				+ CASE WHEN [d].[is_mixed_page_allocation_on] = 1 AND [d].[name] NOT IN (N''master'', N''msdb'', N''model'') THEN N'' MIXED-PAGE-ALLOCATION; '' ELSE N'''' END{version_smells}
 			[smells]
 		FROM 
@@ -24177,6 +24197,7 @@ AS
 	--	SELECT	database_id, SUM(size) size, COUNT(database_id) [Files] FROM sys.master_files WHERE [type] = 0 GROUP BY database_id
 	--) [s] ON [d].database_id = [s].database_id
 			LEFT OUTER JOIN [#logSpace] [log_space] ON [d].[name] = [log_space].[database_name]
+			LEFT OUTER JOIN [#disabled] [disabled] ON [d].[name] = [disabled].[database_name]
 	), 
 	vlfs AS ( 
 		SELECT 
@@ -24249,8 +24270,9 @@ AS
 
 	EXEC sys.sp_executesql 
 		@sql, 
-		N'@vlfCounts xml', 
-		@vlfCounts = @vlfCounts;
+		N'@vlfCounts xml, @serverCompatVersion tinyint', 
+		@vlfCounts = @vlfCounts,
+		@serverCompatVersion = @serverCompatVersion;
 
 	IF (SELECT dbo.is_xml_empty(@SerializedOutput)) = 1 BEGIN -- RETURN instead of project.. 
 		
@@ -24334,11 +24356,11 @@ GO
 USE [admindb];
 GO
 
-IF OBJECT_ID('dbo.[table_sizes]','P') IS NOT NULL
-	DROP PROC dbo.[table_sizes];
+IF OBJECT_ID('dbo.[table_details]','P') IS NOT NULL
+	DROP PROC dbo.[table_details];
 GO
 
-CREATE PROC dbo.[table_sizes]
+CREATE PROC dbo.[table_details]
 	@Databases				nvarchar(MAX)		= N'{ALL}',
 	@Priorities				nvarchar(MAX)		= NULL,
 	@Top					int					= 100, 
@@ -24346,7 +24368,7 @@ CREATE PROC dbo.[table_sizes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Databases = ISNULL(NULLIF(@Databases, N''), N'{ALL}');
 	SET @Priorities = NULLIF(@Priorities, N'');
@@ -24421,7 +24443,7 @@ AS
 		GROUP BY 
 			[e].[object_id]
 	), 
-	[smell_types] AS ( 
+	[smelly_types] AS ( 
 		SELECT 
 			[object_id]
 		FROM 
@@ -24431,7 +24453,7 @@ AS
 		GROUP BY 
 			[object_id]
 	),
-	[smell_widths] AS ( 
+	[smelly_widths] AS ( 
 		SELECT 
 			[object_id], 
 			SUM([max_length]) [width]
@@ -24445,7 +24467,7 @@ AS
 		HAVING 
 			SUM([max_length]) > 8060
 	),
-	[smell_pks] AS ( 
+	[smelly_pks] AS ( 
 		SELECT 
 			[object_id] 
 		FROM 
@@ -24454,11 +24476,9 @@ AS
 			OBJECTPROPERTYEX([t].[object_id], ''TableHasPrimaryKey'') = 0
 			AND OBJECTPROPERTYEX([object_id], ''IsMSShipped'') = 0
 	),
-	[smell_constraints] AS ( 
+	[smelly_constraints] AS ( 
 		SELECT
-			[t].[object_id],
-			[c].[type_desc] [constraint_type],
-			[c].[name] [constraint_name]
+			[t].[object_id]
 		FROM
 			[sys].[tables] AS [t]
 			INNER JOIN [sys].[check_constraints] AS [c] ON [t].[object_id] = [c].[parent_object_id]
@@ -24468,13 +24488,38 @@ AS
 		UNION 
 
 		SELECT 
-			[parent_object_id] [object_id],
-			CASE WHEN [is_disabled] = 1 THEN N''FOREIGN_KEY (DISABLED)'' ELSE N''FOREIGN_KEY (UNTRUSTED)'' END [constraint_type],
-			[name] [constraint_name]
+			[parent_object_id] [object_id]
 		FROM 
 			[sys].[foreign_keys] 
 		WHERE 
 			[is_disabled] = 1 OR [is_not_trusted] = 1
+	),
+	[smelly_locks] AS ( 
+		SELECT
+			[i].[object_id]
+		FROM
+			[sys].[indexes] [i]
+		WHERE
+			OBJECTPROPERTYEX([i].[object_id], ''IsMsShipped'') = 0 
+			AND (
+				([i].[allow_row_locks] = 0 OR [i].[allow_page_locks] = 0)
+			)
+		GROUP BY 
+			[i].[object_id]
+	),
+	[smelly_indexes] AS ( 
+		SELECT
+			[i].[object_id]
+		FROM
+			[sys].[indexes] [i]
+		WHERE
+			OBJECTPROPERTYEX([i].[object_id], ''IsMsShipped'') = 0 
+			AND (
+				
+				([i].[is_disabled] = 1) OR ([i].[is_hypothetical] = 1 AND [i].[name] NOT LIKE N''`_dta%'' ESCAPE N''`'')
+			)
+		GROUP BY
+			[i].[object_id]
 	),
 	[schema] AS (
 		SELECT 
@@ -24515,6 +24560,8 @@ AS
 			+ CASE WHEN [sw].[object_id] IS NOT NULL THEN N'' WIDER_THAN_8060_BYTES; '' ELSE N'''' END
 			+ CASE WHEN [sp].[object_id] IS NOT NULL THEN N'' NO_PK; '' ELSE N'''' END
 			+ CASE WHEN [sc].[object_id] IS NOT NULL THEN N'' DISABLED_OR_UNTRUSTED_CONSTRAINTS; '' ELSE N'''' END
+			+ CASE WHEN [si].[object_id] IS NOT NULL THEN N'' DISABLED_OR_HYPOTHETICAL_INDEXES; '' ELSE N'''' END
+			+ CASE WHEN [sl].[object_id] IS NOT NULL THEN N'' DISABLED_LOCKS; '' ELSE N'''' END
 		[smells]
 	FROM 
 		[expanded] [e]
@@ -24522,10 +24569,12 @@ AS
 		INNER JOIN [schema] [s] ON [e].[object_id] = [s].[object_id]
 		LEFT OUTER JOIN [indexes] [i] ON [e].[object_id] = [i].[object_id]
 		LEFT OUTER JOIN [columns] [c] ON [e].[object_id] = [c].[object_id]
-		LEFT OUTER JOIN [smell_types] [st] ON [e].[object_id] = [st].[object_id] 
-		LEFT OUTER JOIN [smell_widths] [sw] ON [e].[object_id] = [sw].[object_id]
-		LEFT OUTER JOIN [smell_pks] [sp] ON [e].[object_id] = [sp].[object_id]
-		LEFT OUTER JOIN [smell_constraints] [sc] ON [e].[object_id] = [sc].[object_id]
+		LEFT OUTER JOIN [smelly_types] [st] ON [e].[object_id] = [st].[object_id] 
+		LEFT OUTER JOIN [smelly_widths] [sw] ON [e].[object_id] = [sw].[object_id]
+		LEFT OUTER JOIN [smelly_pks] [sp] ON [e].[object_id] = [sp].[object_id]
+		LEFT OUTER JOIN [smelly_constraints] [sc] ON [e].[object_id] = [sc].[object_id]
+		LEFT OUTER JOIN [smelly_indexes] [si] ON [e].[object_id] = [si].[object_id]
+		LEFT OUTER JOIN [smelly_locks] [sl] ON [e].[object_id] = [sl].[object_id]
 	ORDER BY 
 		[e].[reserved] DESC; ';
 
@@ -24645,7 +24694,7 @@ CREATE PROC dbo.[io_freezes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @start = ISNULL(@start, DATEADD(DAY, -14, GETDATE()));
 	SET @end = ISNULL(@end, GETDATE());
@@ -24776,7 +24825,7 @@ CREATE PROC dbo.[server_configuration]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @mode = UPPER(ISNULL(@mode, N'NON_DEFAULTs'));
 
@@ -25039,7 +25088,7 @@ CREATE PROC dbo.[leaked_connections]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @idle_threshold = ISNULL(NULLIF(@idle_threshold, N''), N'120 seconds');
 	SET @pool_count_threshold = ISNULL(NULLIF(@pool_count_threshold, 0), 20);
@@ -25368,6 +25417,121 @@ GO
 USE [admindb];
 GO
 
+IF OBJECT_ID(N'dbo.[server_network_details]', N'P') IS NOT NULL
+	DROP PROC dbo.[server_network_details];
+GO
+
+CREATE PROC dbo.[server_network_details]
+	@serialized_output						xml				= N'<default/>'	    OUTPUT
+AS
+    SET NOCOUNT ON; 
+
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
+	
+	SELECT
+		[c].[net_transport],
+		[c].[local_net_address],
+		[c].[local_tcp_port],
+		[s].[program_name]
+	INTO 
+		#core
+	FROM
+		[sys].[dm_exec_connections] [c]
+		LEFT OUTER JOIN [sys].[dm_exec_sessions] [s] ON [c].[session_id] = [s].[session_id];
+
+	/* Don't care about the SQL Agent as a smell/oddity - it ALWAYS uses Shared memory */
+	DELETE FROM 
+		#core
+	WHERE 
+		[net_transport] = N'Shared memory'
+		AND [program_name] LIKE N'SQLAgent%';
+
+	DECLARE @transportConnections nvarchar(MAX) = '';
+
+	WITH transports AS ( 
+		SELECT
+			[net_transport],
+			COUNT(*) AS [connection_count]
+		FROM
+			[#core]
+		GROUP BY
+			[net_transport]
+	) 
+
+	SELECT 
+		@transportConnections = STRING_AGG([net_transport] + N':' + CAST([connection_count] AS sysname), N',')
+	FROM 
+		transports;
+
+	DECLARE @serverName sysname;
+	DECLARE @tcpPorts sysname;
+	DECLARE @localIPsCount int;
+	DECLARE @marsDetected bit;
+
+	WITH [ports] AS ( 
+		SELECT DISTINCT [local_tcp_port] FROM [#core]
+	) 
+
+	SELECT 
+		@serverName = @@SERVERNAME, 
+		@tcpPorts = (SELECT STRING_AGG(CONVERT(VARCHAR(10), [local_tcp_port]), ', ') FROM [ports]),
+		@tcpPorts = (SELECT TOP 1 [local_tcp_port] FROM [#core] WHERE [local_tcp_port] IS NOT NULL),
+		@localIPsCount = COUNT(DISTINCT [local_net_address]), 
+		@marsDetected = CASE WHEN @transportConnections LIKE N'%Session%' THEN 1 ELSE 0 END	
+	FROM 
+		[#core]
+	WHERE 
+		net_transport  <> N'Shared Memory';
+
+	DECLARE @dacEnabled bit = 0; 
+	DECLARE @hadrEnabled bit = 0;
+	DECLARE @hadrPort int = NULL;
+
+	IF EXISTS (SELECT NULL FROM sys.endpoints WHERE [name] = N'Dedicated Admin Connection' AND [state_desc] = N'STARTED') BEGIN
+		SET @dacEnabled = 1;
+	END;
+
+	IF EXISTS (SELECT NULL FROM sys.[tcp_endpoints] WHERE [type_desc] = N'DATABASE_MIRRORING' AND [state_desc] = N'STARTED') BEGIN 
+		SET @hadrEnabled = 1;
+		SELECT TOP 1 @hadrPort = [port] FROM sys.[tcp_endpoints] WHERE [type_desc] = N'DATABASE_MIRRORING' AND [state_desc] = N'STARTED' ORDER BY [endpoint_id];
+	END;
+
+	IF (SELECT dbo.is_xml_empty(@serialized_output)) = 1 BEGIN
+		
+		SELECT @serialized_output = (
+			SELECT 
+				@serverName [@server_name],
+				@tcpPorts [@tcp_ports],
+				@localIPsCount [@server_ips_count],
+				@marsDetected [@mars_detected],
+				@dacEnabled [@dac_enabled],
+				@hadrEnabled [@hadr_enabled],
+				@hadrPort [@hadr_port], 
+				@transportConnections [*]
+			FOR XML PATH(N'network_details'), TYPE
+		);
+
+		RETURN 0;
+	END;
+
+	SELECT 
+		@serverName [server_name],
+		@tcpPorts [tcp_ports],
+		@localIPsCount [server_ips_count],
+		@marsDetected [mars_detected],
+		@transportConnections [transport_connections], 
+		@dacEnabled [dac_enabled],
+		@hadrEnabled [hadr_enabled],
+		@hadrPort [hadr_port];
+
+	RETURN 0;
+GO
+
+
+-----------------------------------
+USE [admindb];
+GO
+
 IF OBJECT_ID(N'dbo.[thesevensets_server_useroptions]', N'P') IS NOT NULL
 	DROP PROC dbo.[thesevensets_server_useroptions];
 GO
@@ -25377,7 +25541,7 @@ CREATE PROC dbo.[thesevensets_server_useroptions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @actualServerUserOptions int;
 	DECLARE @configedServerUserOptions int;
@@ -25465,7 +25629,7 @@ CREATE PROC dbo.[thesevensets_database_settings]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{ALL}');
 	SET @verbose = ISNULL(@verbose, 1);
@@ -25766,7 +25930,7 @@ CREATE PROC dbo.[thesevensets_problem_connections]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{ALL}');
 	SET @include_system = ISNULL(@include_system, 0);
@@ -26083,7 +26247,7 @@ CREATE PROC [dbo].[thesevensets_problem_objects]
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{ALL}');
 
@@ -26224,7 +26388,7 @@ CREATE PROC dbo.[filtered_index_obstacles]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @databases  = ISNULL(NULLIF(@databases, N''), N'{USER}');
 	SET @priorities = NULLIF(@priorities, N'');
@@ -26910,7 +27074,7 @@ CREATE PROC dbo.[script_indexes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TargetTables = ISNULL(NULLIF(@TargetTables, N''), N'{ALL}'); 
 	SET @TargetIndexes = ISNULL(NULLIF(@TargetIndexes, N''), N'{ALL}'); 
@@ -27276,7 +27440,7 @@ CREATE PROC dbo.[list_index_metrics]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 		
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 
@@ -27990,7 +28154,7 @@ CREATE PROC dbo.[help_index]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @targetObjectID int; 
@@ -28116,7 +28280,7 @@ CREATE PROC dbo.[list_heaps]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	CREATE TABLE #sizes (
 		[object_id] int NOT NULL, 
@@ -28287,7 +28451,7 @@ AS
 
 	SET @PageUsagePercentBelowThreshold = ISNULL(@PageUsagePercentBelowThreshold, 20.0);
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	CREATE TABLE #sizes (
 		[object_id] int NOT NULL, 
@@ -28506,7 +28670,7 @@ CREATE PROC dbo.[latch_sources]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @databases = NULLIF(@databases, N'');
 	SET @tables = NULLIF(@tables, N'');
@@ -28941,7 +29105,7 @@ CREATE PROC dbo.[block_sources]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @databases = NULLIF(@databases, N'');
 	SET @tables = NULLIF(@tables, N'');
@@ -29373,7 +29537,7 @@ CREATE PROC dbo.[zombie_transactions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @idle_threshold = ISNULL(NULLIF(@idle_threshold, N''), N'90 seconds');
 	SET @sort = UPPER(ISNULL(NULLIF(@sort, N''), N'IDLE_TIME'));
@@ -29830,7 +29994,7 @@ CREATE PROC dbo.[plancache_shred_columns_by_table]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDatabase = REPLACE(REPLACE(@TargetDatabase, N'[', N''), N']', N'');
 	SET @TargetTable = REPLACE(REPLACE(@TargetTable, N'[', N''), N']', N'');
@@ -30028,7 +30192,7 @@ CREATE PROC dbo.[plancache_shred_metrics_for_index]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 	SELECT @TargetIndex = REPLACE(REPLACE(@TargetIndex, N']', N''), N'[', N''); 
@@ -30151,7 +30315,7 @@ CREATE PROC dbo.[plancache_shred_columns_by_index]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 	SELECT @TargetIndex = REPLACE(REPLACE(@TargetIndex, N']', N''), N'[', N''); 
@@ -30366,7 +30530,7 @@ CREATE PROC dbo.[plancache_shred_statistics_by_table]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDatabase = REPLACE(REPLACE(@TargetDatabase, N'[', N''), N']', N'');
 	SET @TargetTable = REPLACE(REPLACE(@TargetTable, N'[', N''), N']', N'');
@@ -30474,7 +30638,7 @@ CREATE PROC dbo.[querystats_consumers]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @order_by = UPPER(ISNULL(NULLIF(@order_by, N''), N'CPU_TOTAL'));
 
@@ -30863,7 +31027,7 @@ CREATE PROC dbo.[column_widths]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SELECT
 		[c].[object_id],
@@ -30955,7 +31119,7 @@ CREATE PROC dbo.[escalated_server_permissions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @targetPermissions table (
 		[row_id] int IDENTITY(1,1) NOT NULL,
@@ -31002,16 +31166,16 @@ AS
 	IF (SELECT dbo.is_xml_empty(@serialized_output)) = 1 BEGIN
 		SELECT @serialized_output = ( 
 			SELECT 
-				[principal] [principal_name],
-				[type],
-				[is_disabled],
-				[permissions_state],
-				[permission_name] 
+				[principal] [@name],
+				[type] [@type],
+				[is_disabled] [@is_disabled],
+				[permissions_state] [@permissions_state],
+				[permission_name] [@permission_name]
 			FROM 
 				[#escalatedPerms]
 			ORDER BY 
 				[principal]
-			FOR XML PATH(N'principal'), ROOT(N'databases'), TYPE
+			FOR XML PATH(N'principal'), ROOT(N'principals'), TYPE
 		);		
 		
 		RETURN 0;	
@@ -31036,6 +31200,103 @@ GO
 USE [admindb];
 GO
 
+IF OBJECT_ID(N'dbo.[guest_accessible_databases]', N'P') IS NOT NULL
+	DROP PROC dbo.[guest_accessible_databases];
+GO
+
+CREATE PROC dbo.[guest_accessible_databases]
+	@databases							nvarchar(MAX)				= N'{ALL}', 
+	@non_defaults_only					bit							= 0,
+	@has_access_only					bit							= 0,
+	@serialized_output					xml							= N'<default/>'	    OUTPUT
+AS
+    SET NOCOUNT ON; 
+
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
+	
+	SET @databases = ISNULL(NULLIF(@databases, N''), N'{ALL}');
+	SET @non_defaults_only = ISNULL(@non_defaults_only, 0);
+	SET @has_access_only = ISNULL(@has_access_only, 0);
+
+	CREATE TABLE #guestAccess (
+		[row_id] int IDENTITY(1,1) NOT NULL,
+		[database] sysname NOT NULL,  
+		[default] bit NULL, 
+		[has_access] bit NOT NULL
+	);
+
+	DECLARE @errors xml;
+	-- TODO: there's a STUPID bug with execute_per_database: https://overachieverllc.atlassian.net/jira/browse/S4-1026 
+	EXEC [admindb]..[execute_per_database]
+		@Databases = @databases,
+		@Statement = N'USE [{CURRENT_DB}]; INSERT INTO #guestAccess ([database], [has_access]) SELECT DB_NAME(), hasdbaccess FROM sys.sysusers WHERE name = ''guest'';',
+		@Errors = @errors OUTPUT;
+
+	IF @errors IS NOT NULL BEGIN
+		DECLARE @errorString nvarchar(MAX) = CAST(@errors AS nvarchar(MAX));
+		RAISERROR(N'Error occurred while checking guest access: %s', 16, 1, @errorString);
+		RETURN -1;
+	END;
+
+	DECLARE @defaults table (
+		[database] sysname NOT NULL, 
+		[default] bit NOT NULL
+	);
+
+	INSERT INTO @defaults ([database], [default])
+	VALUES
+		(N'master', 1),
+		(N'tempdb', 1),
+		(N'msdb', 1);
+
+	UPDATE [ga]
+	SET 
+		[ga].[default] = ISNULL([d].[default], 0)
+	FROM 
+		[#guestAccess] [ga]
+		LEFT OUTER JOIN @defaults [d] ON [ga].[database] = [d].[database];
+
+	IF @non_defaults_only = 1 BEGIN
+		DELETE FROM #guestAccess WHERE [default] = [has_access];
+	END;
+
+	IF @has_access_only = 1 BEGIN
+		DELETE FROM #guestAccess WHERE [has_access] = 0;
+	END;
+
+	IF (SELECT dbo.is_xml_empty(@serialized_output)) = 1 BEGIN
+		SELECT @serialized_output = (
+			SELECT 
+				[default] [@default], 
+				[has_access] [@has_access],
+				[database] [@database_name]
+			FROM 
+				[#guestAccess]
+			ORDER BY 
+				[row_id]
+			FOR XML PATH(N'database'), ROOT(N'guest_access_enabled'), TYPE
+		);
+
+		RETURN 0;
+	END;
+
+	SELECT
+		[database],
+		[default],
+		[has_access]
+	FROM
+		[#guestAccess]
+	ORDER BY
+		[row_id];
+
+	RETURN 0;
+GO
+
+
+-----------------------------------
+USE [admindb];
+GO
+
 IF OBJECT_ID('dbo.list_sysadmins_and_owners','P') IS NOT NULL
 	DROP PROC dbo.[list_sysadmins_and_owners];
 GO
@@ -31048,7 +31309,7 @@ CREATE PROC dbo.[list_sysadmins_and_owners]
 AS
     SET NOCOUNT ON; 
 
-    -- {{##COPYRIGHT}}
+    -- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	CREATE TABLE #principals (
 		[row_id] int IDENTITY(1, 1),
@@ -31174,7 +31435,7 @@ CREATE PROC dbo.[list_orphaned_users]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF NULLIF(@TargetDatabases,'') IS NULL SET @TargetDatabases = N'{ALL}';
 	SET @ExcludedDatabases = NULLIF(@ExcludedDatabases, N'');
@@ -31404,7 +31665,7 @@ CREATE PROC dbo.[list_login_permissions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Mode = ISNULL(NULLIF(@Mode, N''), N'SUMMARY');
 
@@ -31683,7 +31944,7 @@ CREATE PROC dbo.[nonsafe_clr_assemblies]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	CREATE TABLE [#assemblies] (
 		[row_id] int IDENTITY(1,1) NOT NULL,
@@ -31791,7 +32052,7 @@ CREATE PROC dbo.[server_role_members]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @server_roles = (ISNULL(NULLIF(@server_roles, N''), N'{ALL}'));
 
@@ -31874,9 +32135,9 @@ AS
 				[r].[server_role] [@name], 
 				(
 					SELECT 
-						[x].[principal],
-						[x].[type],
-						[x].[is_disabled]
+						[x].[principal] [@principal],
+						[x].[type] [@type],
+						[x].[is_disabled] [@is_disabled]
 					FROM 
 						[#roleMembers] [x]
 					WHERE 
@@ -31923,7 +32184,7 @@ CREATE PROC dbo.[server_permissions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
     SELECT
 		[perms].[class_desc],
@@ -32050,7 +32311,7 @@ CREATE PROC dbo.[extract_log_events]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @start = ISNULL(NULLIF(@start, N''), N'2 weeks');
 	SET @end = NULLIF(@end, N'');
@@ -32180,7 +32441,7 @@ LOAD_LOG_DATA:
 				[log_number] [@log],
 				[log_date] [@date],
 				[process_info] [@process],
-				RTRIM([text]) [*]	
+				LTRIM(RTRIM([text])) [*]	
 			FROM 
 				[#event_log_entries]
 			ORDER BY 
@@ -32218,7 +32479,7 @@ CREATE PROC dbo.[system_disks]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	--SET @disks = ISNULL(NULLIF(@disks, N''), N'{ALL}');
 
@@ -32305,7 +32566,7 @@ CREATE PROC dbo.[directory_sizing]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @command nvarchar(MAX) = N'Get-ChildItem -Path "{path}" -Directory | ForEach-Object { 
 		$s = Get-ChildItem $_.FullName -File -Recurse -Force -EA SilentlyContinue | 
@@ -32394,7 +32655,7 @@ CREATE PROC dbo.[file_stalls]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @databases = UPPER(ISNULL(NULLIF(@databases, N''), N'{ALL}'));
 	SET @minimum_ms = ISNULL(@minimum_ms, 0);
@@ -32678,7 +32939,7 @@ CREATE PROC dbo.[tempdb_details]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Collect Core Details and Metrics:
@@ -33231,7 +33492,7 @@ CREATE PROC dbo.[querystore_details]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @databases = ISNULL(NULLIF(@databases, N''), N'{ALL}');
 	SET @priorities = NULLIF(@priorities, N'');
@@ -33897,7 +34158,7 @@ CREATE PROC dbo.[view_querystore_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	
 	IF UPPER(@Granularity) NOT IN (N'MINUTE', N'MINUTES', N'HOUR', N'DAY') BEGIN 
@@ -34162,7 +34423,7 @@ CREATE PROC dbo.[querystore_compilation_consumers]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
 	SET @Mode = UPPER(ISNULL(NULLIF(@Mode, N''), N'DURATION'));
@@ -34289,7 +34550,7 @@ CREATE PROC dbo.[querystore_list_forced_plans]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @ShowTimespanInsteadOfDates = ISNULL(@ShowTimespanInsteadOfDates, 0);
 	SET @IncludeObjectDetails = ISNULL(@IncludeObjectDetails, 0);
@@ -34498,7 +34759,7 @@ CREATE PROC dbo.[querystore_variations_by_query_ids]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Granularity = UPPER(ISNULL(NULLIF(@Granularity, N''), N'TOTAL'));
 
@@ -34678,7 +34939,7 @@ CREATE PROC dbo.[querystore_module_variations]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Granularity = UPPER(ISNULL(NULLIF(@Granularity, N''), N'TOTAL'));
 	
@@ -34768,7 +35029,7 @@ CREATE PROC dbo.[querystore_statement_variations]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Granularity = UPPER(ISNULL(NULLIF(@Granularity, N''), N'TOTAL'));
 
@@ -34851,7 +35112,7 @@ CREATE PROC dbo.[versionstore_consumers]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SELECT 
 		[v].[session_id],
@@ -34978,7 +35239,7 @@ CREATE PROC dbo.[versionstore_generators]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @ExcludeMsdb = ISNULL(@ExcludeMsdb, 1);
 	SET @TargetDatabase = NULLIF(@TargetDatabase, N'');
@@ -35121,7 +35382,7 @@ CREATE PROC dbo.[signal_waits]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @vector_tag = NULLIF(@vector_tag, N'');
 	
@@ -35254,7 +35515,7 @@ CREATE PROC dbo.[wait_stats]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @vector_tag = NULLIF(@vector_tag, N'');
 	SET @exclusions = NULLIF(@exclusions, N'');
@@ -35512,7 +35773,7 @@ CREATE PROC dbo.verify_backup_execution
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -35931,7 +36192,7 @@ CREATE PROC dbo.verify_database_configurations
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	SET @RcsiExclusions = NULLIF(@RcsiExclusions, N'');
 	SET @DatabasesToExclude = NULLIF(@DatabasesToExclude, N'');
 	SET @CompatabilityExclusions = NULLIF(@CompatabilityExclusions, N'');
@@ -36275,7 +36536,7 @@ CREATE PROC dbo.[verify_drivespace]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @moduleKey sysname = QUOTENAME(OBJECT_SCHEMA_NAME(@@PROCID)) + N'.' + QUOTENAME(OBJECT_NAME(@@PROCID));
 
@@ -36880,7 +37141,7 @@ CREATE PROC dbo.process_alerts
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @response nvarchar(2000); 
 	SELECT @response = response FROM dbo.alert_responses 
@@ -36972,354 +37233,6 @@ GO
 USE [admindb];
 GO
 
-IF OBJECT_ID('dbo.monitor_transaction_durations','P') IS NOT NULL
-	DROP PROC dbo.monitor_transaction_durations;
-GO
-
-
-CREATE PROC dbo.monitor_transaction_durations	
-	@ExcludeSystemProcesses				bit					= 1,				
-	@ExcludedDatabases					nvarchar(MAX)		= NULL,				-- N'master, msdb'  -- recommended that tempdb NOT be excluded... (long running txes in tempdb are typically going to be a perf issue - typically (but not always).
-	@ExcludedLoginNames					nvarchar(MAX)		= NULL, 
-	@ExcludedProgramNames				nvarchar(MAX)		= NULL,
-	@ExcludedSQLAgentJobNames			nvarchar(MAX)		= NULL,
-	@AlertOnlyWhenBlocking				bit					= 0,				-- if there's a long-running TX, but it's not blocking... and this is set to 1, then no alert is raised. 
-	@AlertThreshold						sysname				= N'10m',			-- defines how long a transaction has to be running before it's 'raised' as a potential problem.
-	@OperatorName						sysname				= N'Alerts',
-	@MailProfileName					sysname				= N'General',
-	@EmailSubjectPrefix					nvarchar(50)		= N'[ALERT:] ', 
-	@PrintOnly							bit					= 0
-AS
-	
-	RAISERROR('Sorry. The S4 stored procedure dbo.monitor_transaction_durations is NOT supported on SQL Server 2008/2008R2 instances.', 16, 1);
-	RETURN -100;
-GO
-
-DECLARE @monitor_transaction_durations nvarchar(MAX) = N'ALTER PROC dbo.monitor_transaction_durations	
-	@ExcludeSystemProcesses				bit					= 1,				
-	@ExcludedDatabases					nvarchar(MAX)		= NULL,				-- N''master, msdb''  -- recommended that tempdb NOT be excluded... (long running txes in tempdb are typically going to be a perf issue - typically (but not always).
-	@ExcludedLoginNames					nvarchar(MAX)		= NULL, 
-	@ExcludedProgramNames				nvarchar(MAX)		= NULL,
-	@ExcludedSQLAgentJobNames			nvarchar(MAX)		= NULL,
-	@AlertOnlyWhenBlocking				bit					= 0,				-- if there''s a long-running TX, but it''s not blocking... and this is set to 1, then no alert is raised. 
-	@AlertThreshold						sysname				= N''10m'',			-- defines how long a transaction has to be running before it''s ''raised'' as a potential problem.
-	@OperatorName						sysname				= N''Alerts'',
-	@MailProfileName					sysname				= N''General'',
-	@EmailSubjectPrefix					nvarchar(50)		= N''[ALERT:] '', 
-	@PrintOnly							bit					= 0
-AS
-	SET NOCOUNT ON;
-
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
-
-    -----------------------------------------------------------------------------
-    -- Validate Inputs: 
-	SET @AlertThreshold = LTRIM(RTRIM(@AlertThreshold));
-	DECLARE @transactionCutoffTime datetime; 
-
-	DECLARE @vectorError nvarchar(MAX); 
-
-	EXEC dbo.[translate_vector_datetime]
-	    @Vector = @AlertThreshold,
-	    @ValidationParameterName = N''@AlertThreshold'',
-	    @ProhibitedIntervals = N''WEEK, MONTH, QUARTER, YEAR'',
-	    @Output = @transactionCutoffTime OUTPUT,
-	    @Error = @vectorError OUTPUT
-	
-	IF @vectorError IS NOT NULL BEGIN 
-		RAISERROR(@vectorError, 16, 1); 
-		RETURN -10;
-	END;
-
-	SELECT 
-		[dtat].[transaction_id],
-        [dtat].[transaction_begin_time], 
-		[dtst].[session_id],
-        [dtst].[enlist_count] [active_requests],
-        [dtst].[is_user_transaction],
-        [dtst].[open_transaction_count]
-	INTO 
-		#LongRunningTransactions
-	FROM 
-		sys.[dm_tran_active_transactions] dtat
-		LEFT OUTER JOIN sys.[dm_tran_session_transactions] dtst ON dtat.[transaction_id] = dtst.[transaction_id]
-	WHERE 
-		[dtst].[session_id] IS NOT NULL
-		AND [dtat].[transaction_begin_time] < @transactionCutoffTime
-	ORDER BY 
-		[dtat].[transaction_begin_time];
-
-	IF NOT EXISTS(SELECT NULL FROM [#LongRunningTransactions]) 
-		RETURN 0;  -- nothing to report on... 
-		
-	IF @ExcludeSystemProcesses = 1 BEGIN 
-		DELETE lrt 
-		FROM 
-			[#LongRunningTransactions] lrt
-			LEFT OUTER JOIN sys.[dm_exec_sessions] des ON lrt.[session_id] = des.[session_id]
-		WHERE 
-			des.[is_user_process] = 0
-			OR des.[session_id] < 50
-			OR des.[database_id] IS NULL;  -- also, delete any operations where the db_id is NULL
-	END;
-
-	IF NULLIF(@ExcludedDatabases, N'''') IS NOT NULL BEGIN 
-		DELETE lrt 
-		FROM 
-			[#LongRunningTransactions] lrt
-			LEFT OUTER JOIN sys.[dm_exec_sessions] des ON lrt.[session_id] = des.[session_id]
-		WHERE 
-			des.[database_id] IN (SELECT d.database_id FROM sys.databases d LEFT OUTER JOIN dbo.[split_string](@ExcludedDatabases, N'','', 1) ss ON d.[name] = ss.[result] WHERE ss.[result] IS NOT NULL);
-	END;
-
-	IF NOT EXISTS(SELECT NULL FROM [#LongRunningTransactions]) 
-		RETURN 0;  -- filters removed anything to report on. 
-
-	-- Grab Statements
-	WITH handles AS ( 
-		SELECT 
-			sp.spid [session_id], 
-			sp.[sql_handle]
-		FROM 
-			sys.[sysprocesses] sp
-			INNER JOIN [#LongRunningTransactions] lrt ON sp.[spid] = lrt.[session_id]
-	)
-
-	SELECT 
-		[session_id],
-		t.[text] [statement]
-	INTO 
-		#Statements
-	FROM 
-		handles h
-		OUTER APPLY sys.[dm_exec_sql_text](h.[sql_handle]) t;
-
-	CREATE TABLE #ExcludedSessions (
-		session_id int NOT NULL
-	);
-
-	-- Process additional exclusions if present: 
-	IF ISNULL(@ExcludedLoginNames, N'''') IS NOT NULL BEGIN 
-
-		INSERT INTO [#ExcludedSessions] ([session_id])
-		SELECT 
-			s.[session_id]
-		FROM 
-			dbo.[split_string](@ExcludedLoginNames, N'','', 1) x 
-			INNER JOIN sys.[dm_exec_sessions] s ON s.[login_name] COLLATE SQL_Latin1_General_CP1_CI_AS LIKE x.[result];
-	END;
-
-	IF ISNULL(@ExcludedProgramNames, N'''') IS NOT NULL BEGIN 
-		INSERT INTO [#ExcludedSessions] ([session_id])
-		SELECT 
-			s.[session_id]
-		FROM 
-			dbo.[split_string](@ExcludedProgramNames, N'','', 1) x 
-			INNER JOIN sys.[dm_exec_sessions] s ON s.[program_name] COLLATE SQL_Latin1_General_CP1_CI_AS LIKE x.[result];
-	END;
-
-	IF ISNULL(@ExcludedSQLAgentJobNames, N'''') IS NOT NULL BEGIN 
-		DECLARE @jobIds table ( 
-			job_id nvarchar(200) 
-		); 
-
-		INSERT INTO @jobIds ([job_id])
-		SELECT 
-			N''%'' + CONVERT(nvarchar(200), (CONVERT(varbinary(200), j.job_id , 1)), 1) + N''%'' job_id
-		FROM 
-			msdb.dbo.sysjobs j
-			INNER JOIN admindb.dbo.[split_string](@ExcludedSQLAgentJobNames, N'','', 1) x ON j.[name] COLLATE SQL_Latin1_General_CP1_CI_AS LIKE x.[result];
-
-		INSERT INTO [#ExcludedSessions] ([session_id])
-		SELECT 
-			s.session_id 
-		FROM 
-			sys.[dm_exec_sessions] s 
-			INNER JOIN @jobIds x ON s.[program_name] COLLATE SQL_Latin1_General_CP1_CI_AS LIKE x.[job_id];
-	END; 
-
-	DELETE lrt 
-	FROM 
-		[#LongRunningTransactions] lrt 
-	INNER JOIN 
-		[#ExcludedSessions] x ON lrt.[session_id] = x.[session_id];
-
-
-	IF @AlertOnlyWhenBlocking = 1 BEGIN
-		DECLARE @iteration int = 0;
-
-		DECLARE @sessions_that_are_blocking table ( 
-			session_id int NOT NULL 
-		);
-
-CheckForBlocking:
-		
-		-- NOTE: ARGUABLY, this should be using sys.dm_exec_requests... only, there''s a HUGE problem with that ''table'' - it only shows in-flight requests that are blocked... (so if something is blocked and NOT in a RUNNING state... it won''t show up). 
-
-		SELECT 
-			lrt.session_id 
-		FROM 
-			[#LongRunningTransactions] lrt 
-			--INNER JOIN sys.[dm_exec_requests] r ON lrt.[session_id] = r.[blocking_session_id]
-			INNER JOIN sys.[sysprocesses] p ON lrt.[session_id] = p.[blocked]
-		WHERE 
-			lrt.[session_id] NOT IN (SELECT session_id FROM @sessions_that_are_blocking);
-
-		-- short-circuit if we''ve confirmed that ALL long-running-transactions are blocking:
-		IF NOT EXISTS (SELECT NULL FROM [#LongRunningTransactions] t1 LEFT OUTER JOIN @sessions_that_are_blocking t2 ON t1.[session_id] = t2.[session_id] WHERE t2.[session_id] IS NULL) BEGIN 
-			GOTO BlockingCheckComplete;
-		END;
-
-		WAITFOR DELAY ''00:00:02.000'';
-	
-		SET @iteration = @iteration + 1; 
-
-		IF @iteration < 10
-			GOTO CheckForBlocking;
-		
-BlockingCheckComplete:
-		
-		-- remove any long-running transactions that were NOT showing as blocking... 
-		DELETE lrt
-		FROM 
-			[#LongRunningTransactions] lrt 
-		WHERE [lrt].[session_id] NOT IN (SELECT [session_id] FROM @sessions_that_are_blocking);
-
-	END;
-
-	IF NOT EXISTS(SELECT NULL FROM [#LongRunningTransactions]) 
-		RETURN 0;  -- nothing to report on... 
-
-	-- Assemble output/report: 
-	DECLARE @line nvarchar(200) = REPLICATE(N''-'', 200);
-	DECLARE @crlf nchar(2) = NCHAR(13) + NCHAR(10);
-	DECLARE @tab nchar(1) = NCHAR(9); 
-	DECLARE @messageBody nvarchar(MAX) = N'''';
-
-	SELECT 
-		@messageBody = @messageBody + @line + @crlf
-		+ ''- session_id ['' + CAST(ISNULL(lrt.[session_id], -1) AS sysname) + N''] has been running in database '' +  QUOTENAME(COALESCE(DB_NAME([dtdt].[database_id]), DB_NAME(sx.[database_id]),''#NULL#'')) + N'' for a duration of: '' + dbo.[format_timespan](DATEDIFF(MILLISECOND, lrt.[transaction_begin_time], GETDATE())) + N''.'' + @crlf 
-		+ @tab + N''METRICS: '' + @crlf
-		+ @tab + @tab + N''[is_user_transaction: '' + CAST(ISNULL(lrt.[is_user_transaction], N''-1'') AS sysname) + N'']'' + @crlf 
-		+ @tab + @tab + N''[open_transaction_count: ''+ CAST(ISNULL(lrt.[open_transaction_count], N''-1'') AS sysname) + N'']'' + @crlf
-		+ @tab + @tab + N''[blocked_session_count: '' + CAST(ISNULL((SELECT COUNT(*) FROM sys.[sysprocesses] p WHERE lrt.session_id = p.blocked), 0) AS sysname) + N'']'' + @crlf  
-		+ @tab + @tab + N''[active_requests: '' + CAST(ISNULL(lrt.[active_requests], N''-1'') AS sysname) + N'']'' + @crlf 
-		+ @tab + @tab + N''[is_tempdb_enlisted: '' + CAST(ISNULL([dtdt].[tempdb_enlisted], N''-1'') AS sysname) + N'']'' + @crlf 
-		+ @tab + @tab + N''[log_record (count|bytes): ('' + CAST(ISNULL([dtdt].[log_record_count], N''-1'') AS sysname) + N'') | ( '' + CAST(ISNULL([dtdt].[log_bytes_used], N''-1'') AS sysname) + N'') ]'' + @crlf
-		+ @crlf
-		+ @tab + N''CONTEXT: '' + @crlf
-		+ @tab + @tab + N''[login_name]: '' + CAST(ISNULL(sx.[login_name], N''#NULL#'') AS sysname) + N'']'' + @crlf 
-		+ @tab + @tab + N''[program_name]: '' + CAST(ISNULL(sx.[program_name], N''#NULL#'') AS sysname) + N'']'' + @crlf 
-		+ @tab + @tab + N''[host_name]: '' + CAST(ISNULL(sx.[host_name], N''#NULL#'') AS sysname) + N'']'' + @crlf 
-		+ @crlf
-        + @tab + N''STATEMENT'' + @crlf + @crlf
-		+ @tab + @tab + REPLACE(ISNULL(s.[statement], N''#EMPTY STATEMENT#''), @crlf, @crlf + @tab + @tab)
-	FROM 
-		[#LongRunningTransactions] lrt
-		LEFT OUTER JOIN sys.[dm_exec_sessions] sx ON lrt.[session_id] = sx.[session_id]
-		LEFT OUTER JOIN ( 
-			SELECT 
-				x.transaction_id,
-				MAX(x.database_id) [database_id], -- max isn''''t always logical/best. But with tempdb_enlisted + enlisted_db_count... it''''s as good as it gets... 
-				SUM(CASE WHEN x.database_id = 2 THEN 1 ELSE 0 END) [tempdb_enlisted],
-				COUNT(x.database_id) [enlisted_db_count],
-				MAX(x.[database_transaction_log_record_count]) [log_record_count],
-				MAX(x.[database_transaction_log_bytes_used]) [log_bytes_used]
-			FROM 
-				sys.[dm_tran_database_transactions] x WITH(NOLOCK)
-			GROUP BY 
-				x.transaction_id
-		) dtdt ON lrt.[transaction_id] = dtdt.[transaction_id]
-		LEFT OUTER JOIN [#Statements] s ON lrt.[session_id] = s.[session_id]
-
-	DECLARE @message nvarchar(MAX) = N''The following long-running transactions (and associated) details were found - which exceed the @AlertThreshold of [''  + @AlertThreshold + N''].'' + @crlf
-		+ @tab + N''(Details about how to resolve/address potential problems follow AFTER identified long-running transactions.)'' + @crlf 
-		+ ISNULL(@messageBody, N''#NULL in DETAILS#'')
-		+ @crlf 
-		+ @crlf 
-		+ @line + @crlf
-		+ @line + @crlf 
-		+ @tab + N''To resolve:  '' + @crlf
-		+ @tab + @tab + N''First, execute the following statement against '' + @@SERVERNAME + N'' to ensure that the long-running transaction is still causing problems: '' + @crlf
-		+ @crlf
-		+ @tab + @tab + @tab + @tab + N''EXEC admindb.dbo.list_transactions;'' + @crlf 
-		+ @crlf 
-		+ @tab + @tab + N''If the same session_id is still listed and causing problems, you can attempt to KILL the session in question by running '' + @crlf 
-		+ @tab + @tab + @tab + N''KILL X - where X is the session_id you wish to terminate. (So, if session_id 234 is causing problems, you would execute KILL 234; )'' + @crlf 
-		+ @tab + @tab + N''WARNING: KILLing an in-flight/long-running transaction is NOT an immediate operation. It typically takes around 75% - 150% of the time a '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''transaction has taken to ''''roll-forward'''' in order to ''''KILL'''' or ROLLBACK a long-running operation. '' + @crlf
-		+ @tab + @tab + @tab + N''Example: suppose it takes 10 minutes for a long-running transaction (like a large UPDATE or DELETE operation) to complete and/or '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''GET stuck - or it has been running for ~10 minutes when you attempt to KILL it.'' + @crlf
-		+ @tab + @tab + @tab + @tab + N''At this point (i.e., 10 minutes into an active transaction), you should ROUGHLY expect the rollback to take ''  + @crlf
-		+ @tab + @tab + @tab + @tab + @tab + N'' anywhere from 7 - 15 minutes to execute.'' + @crlf
-		+ @tab + @tab + @tab + @tab + N''NOTE: If a short/simple transaction (like running an UPDATE against a single row) executes and the gets ''''orphaned'''' (i.e., it '' + @crlf 
-		+ @tab + @tab + @tab + @tab + @tab + N''somehow gets stuck and/or there was an EXPLICIT BEGIN TRAN and the operation is waiting on an explicit COMMIT), '' + @crlf
-		+ @tab + @tab + @tab + @tab + @tab + N''then, in this case, the transactional ''''overhead'''' should have been minimal - meaning that a KILL operation should be very QUICK ''  + @crlf 
-		+ @tab + @tab + @tab + @tab + @tab + @tab + N''and almost immediate - because you are only rolling-back a few milliseconds'''' or second''''s worth of transactional overhead.'' + @crlf 
-		+ @crlf
-		+ @tab + @tab + N''Once you KILL a session, the rollback proccess will begin (if there was a transaction in-flight). Keep checking admindb.dbo.list_transactions to see '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''IF the session in question is still running - and once it is DONE running blocked processes and other operations SHOULD start to work as normal again.'' + @crlf
-		+ @tab + @tab + @tab + N''IF you would like to see ROLLBACK process you can run: KILL ### WITH STATUSONLY; and SQL Server will USUALLY (but not always) provide a relatively accurate '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''picture of how far along the rollback is. '' + @crlf 
-		+ @crlf
-		+ @tab + @tab + N''NOTE: If you are unable to determine the ''''root'''' blocker and/or are WILLING to effectively take the ENTIRE database ''''down'''' to fix problems with blocking/time-outs '' + @crlf 
-		+ @tab + @tab + @tab + N''due to long-running transactions, you CAN kick the entire database in question into SINGLE_USER mode thereby forcing all '' + @crlf
-		+ @tab + @tab + @tab + N''in-flight transactions to ROLLBACK - at the expense of (effectively) KILLing ALL connections into the database AND preventing new connections.'' + @crlf
-		+ @tab + @tab + @tab + N''As you might suspect, this is effectively a ''''nuclear'''' option - and can/will result in across-the-board down-time against the database in question. '' + @crlf
-		+ @tab + @tab + @tab + N''WARNING: Knocking a database into SINGLE_USER mode will NOT do ANYTHING to ''''speed up'''' or decrease ROLLBACK time for any transactions in flight. '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''In fact, because it KILLs ALL transactions in the target database, it can take LONGER in some cases to ''''go'''' SINGLE_USER mode '' + @crlf
-		+ @tab + @tab + @tab + @tab + N''than finding/KILLing a root-blocker. Likewise, taking a database into SINGLE_USER mode is a semi-advanced operation and should NOT be done lightly.'' + @crlf 
-		+ @crlf 
-		+ @tab + @tab + @tab + N''To force a database into SINGLE_USER mode (and kill all connections/transactions), run the following from within the master database: '' + @crlf
-		+ @crlf 
-		+ @tab + @tab + @tab + @tab + N''ALTER DATABSE [targetDBNameHere] SET SINGLE_USER WITH ROLLBACK AFTER 5 SECONDS;'' + @crlf 
-		+ @crlf 
-		+ @tab + @tab + @tab + N''The command above will allow any/all connections and transactions currently active in the target database another 5 seconds to complete - while also '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''blocking any NEW connections into the database. After 5 seconds (and you can obvious set this value as you would like), all in-flight transactions '' + @crlf
-		+ @tab + @tab + @tab + @tab + N''will be KILLed and start the ROLLBACK process - and any active connections in the database will also be KILLed and kicked-out of the database in question.'' + @crlf
-		+ @tab + @tab + @tab + N''WARNING: Once a database has been put into SINGLE_USER mode it can ONLY be accessed by the session that switched the database into SINGLE_USER mode. As such, if '' + @crlf 
-		+ @tab + @tab + @tab + @tab + N''you CLOSE your connection/session - ''''control'''' of the database ''''falls'''' to the next session that '' + @crlf
-		+ @tab + @tab + @tab + @tab + N''accesses the database - and all OTHER connections are blocked - which means that IF you close your connection/session, you will have to ACTIVELY fight other '' + @crlf
-		+ @tab + @tab + @tab + @tab + N''processes for connection into the database before you can set it to MULTI_USER again - and clear it for production use.'' + @crlf 
-		+ @crlf 
-		+ @tab + @tab + @tab + N''Once a database has been put into SINGLE_USER mode (i.e., after the command has been executed and ALL in-flight transactions have been rolled-back and all '' + @crlf
-		+ @tab + @tab + @tab + @tab + N''connections have been terminated and the state of the database switches to SINGLE_USER mode), any transactional locking and blocking in the target database'' + @crlf
-		+ @tab + @tab + @tab + @tab + N''will be corrected. At which point you can then return the database to active service by switching it back to MULTI_USER mode by executing the following: '' + @crlf 
-		+ @crlf 
-		+ @tab + @tab + @tab + @tab + @tab + N''ALTER DATABASE [targetDatabaseInSINGLE_USERMode] SET MULTI_USER;'' + @crlf 
-		+ @crlf 
-		+ @tab + @tab + @tab + @tab + N''Note that the command above can ONLY be successfully executed by the session_id that currently ''''owns'''' the SINGLE_USER access into the database in question.'' + @crlf;
-
-	IF @PrintOnly = 1 BEGIN 
-		PRINT @message;
-	  END;
-	ELSE BEGIN 
-
-		DECLARE @subject nvarchar(200); 
-		DECLARE @txCount int; 
-		SET @txCount = (SELECT COUNT(*) FROM [#LongRunningTransactions]); 
-
-		SET @subject = @EmailSubjectPrefix + ''Long-Running Transaction Detected'';
-		IF @txCount > 1 SET @subject = @EmailSubjectPrefix + CAST(@txCount AS sysname) + '' Long-Running Transactions Detected'';
-
-		EXEC msdb..sp_notify_operator
-			@profile_name = @MailProfileName,
-			@name = @OperatorName,
-			@subject = @subject, 
-			@body = @message;
-	END;
-
-	RETURN 0;
-
- ';
-
-IF (SELECT dbo.get_engine_version())> 10.5 
-	EXEC sp_executesql @monitor_transaction_durations;
-
------------------------------------
-USE [admindb];
-GO
-
 IF OBJECT_ID('dbo.verify_cpu_thresholds','P') IS NOT NULL
 	DROP PROC dbo.[verify_cpu_thresholds];
 GO
@@ -37335,7 +37248,7 @@ CREATE PROC dbo.[verify_cpu_thresholds]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -37631,7 +37544,7 @@ CREATE PROC dbo.[verify_ple_thresholds]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -37776,7 +37689,7 @@ CREATE PROC dbo.[verify_dev_configurations]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	-----------------------------------------------------------------------------
 	-- Validate Inputs: 
@@ -38062,7 +37975,7 @@ CREATE PROC dbo.[list_xe_sessions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetSessionName = NULLIF(@TargetSessionName, N'');
 	SET @IncludeDiagnostics = NULLIF(@IncludeDiagnostics, 0);
@@ -38274,7 +38187,7 @@ CREATE PROC dbo.[eventstore_get_target_by_key]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @eventStoreTarget sysname = (SELECT [target_table] FROM [dbo].[eventstore_settings] WHERE [event_store_key] = @EventStoreKey); 
 	DECLARE @outputID int;
@@ -38312,7 +38225,7 @@ RETURNS @output table (
 	[error_id] int
 ) 
 AS 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -38348,7 +38261,7 @@ CREATE PROC dbo.[eventstore_initialize_extraction]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SELECT @CET = DATEADD(MILLISECOND, -2, GETUTCDATE());
 
@@ -38399,7 +38312,7 @@ CREATE PROC dbo.[eventstore_finalize_extraction]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Attributes = NULLIF(@Attributes, N'');
 
@@ -38437,7 +38350,7 @@ CREATE PROC dbo.[eventstore_extract_session_xml]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	SET @SessionName = NULLIF(@SessionName, N'');
 
 	IF @SessionName IS NULL BEGIN 
@@ -38600,7 +38513,7 @@ CREATE PROC dbo.[eventstore_etl_session]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @InitializeDaysBack = ISNULL(@InitializeDaysBack, 10);	
 
@@ -38725,7 +38638,7 @@ CREATE PROC dbo.[eventstore_etl_processor]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Get Sessions to Process:
@@ -38816,7 +38729,7 @@ CREATE PROC dbo.[eventstore_verify_jobs]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @dateAsInt int = CAST(CONVERT(sysname, GETDATE(), 112) AS int);
 
@@ -38942,7 +38855,7 @@ CREATE PROC dbo.[eventstore_setup_session]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @PrintOnly = ISNULL(@PrintOnly, 0);
 	SET @MaxFiles = ISNULL(NULLIF(@MaxFiles, 0), 10);
@@ -39235,7 +39148,7 @@ CREATE PROC dbo.[eventstore_data_cleanup]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Get Sessions to Process:
@@ -39282,7 +39195,7 @@ CREATE PROC dbo.[eventstore_timebounded_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	IF UPPER(@Granularity) LIKE N'%S' SET @Granularity = LEFT(@Granularity, LEN(@Granularity) - 1);
@@ -39376,7 +39289,7 @@ CREATE PROC dbo.[eventstore_heatmap_frame]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Granularity = UPPER(ISNULL(NULLIF(@Granularity, N''), N'HOUR'));
 	IF @Granularity LIKE N'%S' SET @Granularity = LEFT(@Granularity, LEN(@Granularity) - 1);
@@ -39493,7 +39406,7 @@ CREATE PROC dbo.[eventstore_enable_all_errors]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @eventStoreKey sysname = N'ALL_ERRORS';
 
@@ -39634,7 +39547,7 @@ CREATE PROC dbo.[eventstore_enable_blocked_processes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @eventStoreKey sysname = N'BLOCKED_PROCESSES';
 
@@ -39805,7 +39718,7 @@ CREATE PROC dbo.[eventstore_enable_deadlocks]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @eventStoreKey sysname = N'DEADLOCKS';
 
@@ -39915,7 +39828,7 @@ CREATE PROC dbo.[eventstore_enable_large_sql]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @eventStoreKey sysname = N'LARGE_SQL';
 
@@ -40048,7 +39961,7 @@ CREATE PROC dbo.[eventstore_etl_all_errors]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @SessionName = ISNULL(NULLIF(@SessionName, N''), N'eventstore_all_errors');
 	SET @EventStoreTarget = ISNULL(NULLIF(@EventStoreTarget, N''), N'admindb.dbo.eventstore_all_errors');
@@ -40115,7 +40028,7 @@ CREATE PROC dbo.[eventstore_etl_blocked_processes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @SessionName = ISNULL(NULLIF(@SessionName, N''), N'blocked_processes');
 	SET @EventStoreTarget = ISNULL(NULLIF(@EventStoreTarget, N''), N'admindb.dbo.eventstore_blocked_processes');
@@ -40557,7 +40470,7 @@ CREATE PROC dbo.[eventstore_etl_deadlocks]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @SessionName = ISNULL(NULLIF(@SessionName, N''), N'eventstore_deadlocks');
 	SET @EventStoreTarget = ISNULL(NULLIF(@EventStoreTarget, N''), N'admindb.dbo.eventstore_deadlocks');
@@ -40767,7 +40680,7 @@ CREATE PROC dbo.[eventstore_etl_large_sql]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @SessionName = ISNULL(NULLIF(@SessionName, N''), N'capture_large_sql');
 	SET @EventStoreTarget = ISNULL(NULLIF(@EventStoreTarget, N''), N'admindb.dbo.eventstore_large_sql');
@@ -40840,7 +40753,7 @@ CREATE PROC dbo.[eventstore_report_predicates]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @JoinPredicates = N''; 
 	SET @FilterPredicates = N'';
@@ -41025,7 +40938,7 @@ CREATE PROC dbo.[eventstore_get_report_preferences]
 AS
 	SET NOCOUNT ON; 
 	
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 		
 	SELECT 
 		@PreferredTimeZone = ISNULL([setting_value], N'{SERVER_LOCAL}') 
@@ -41108,7 +41021,7 @@ CREATE PROC dbo.[eventstore_report_all_errors_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	SET @TimeZone = NULLIF(@TimeZone, N'');
@@ -41647,7 +41560,7 @@ CREATE PROC dbo.[eventstore_report_all_errors_chronology]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TimeZone = NULLIF(@TimeZone, N'');
 
@@ -42158,7 +42071,7 @@ CREATE PROC dbo.[eventstore_report_all_errors_heatmap]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	SET @TimeZone = ISNULL(NULLIF(@TimeZone, N''), N'UTC');
@@ -42717,7 +42630,7 @@ CREATE PROC dbo.[eventstore_report_all_errors_problems]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TimeZone = NULLIF(@TimeZone, N'');
 	SET @GroupBy = UPPER(ISNULL(NULLIF(@GroupBy, N''), N'ERRROR'));
@@ -43230,7 +43143,7 @@ CREATE PROC dbo.[eventstore_report_blocked_processes_chronology]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TimeZone = NULLIF(@TimeZone, N'');
 
@@ -43883,7 +43796,7 @@ CREATE PROC dbo.[eventstore_report_blocked_processes_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	SET @TimeZone = NULLIF(@TimeZone, N'');
@@ -44641,7 +44554,7 @@ CREATE PROC dbo.[eventstore_report_deadlock_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExcludeSqlAgentJobs = ISNULL(@ExcludeSqlAgentJobs, 1);
 	SET @ExcludedStatements = NULLIF(@ExcludedStatements, N'');
@@ -44858,7 +44771,7 @@ CREATE PROC dbo.[eventstore_report_large_sql_chronology]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	SET @TimeZone = NULLIF(@TimeZone, N'');
@@ -45251,7 +45164,7 @@ CREATE PROC dbo.[eventstore_report_large_sql_counts]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Granularity = ISNULL(NULLIF(@Granularity, N''), N'HOUR');
 	SET @TimeZone = NULLIF(@TimeZone, N'');
@@ -45660,7 +45573,7 @@ CREATE PROC dbo.[check_database_consistency]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF @MaxDOP <= 0 SET @MaxDOP = NULL;
 
@@ -45868,7 +45781,7 @@ CREATE PROC dbo.[clear_stale_jobsactivity]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	SET @ThresholdVectorForStaleJobActivities = ISNULL(NULLIF(@ThresholdVectorForStaleJobActivities, N''), N'1 month');
 	
 	DECLARE @retentionCutoff datetime;
@@ -45931,7 +45844,7 @@ CREATE PROC dbo.list_logfile_sizes
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Validate Inputs:
@@ -46138,7 +46051,7 @@ CREATE PROC dbo.shrink_logfiles
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	-- Validate Dependencies:
@@ -46583,7 +46496,7 @@ CREATE PROC dbo.[normalize_text]
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- effectively, just putting a wrapper around sp_get_query_template - to account for the scenarios/situations where it throws an error or has problems.
 
@@ -46684,7 +46597,7 @@ CREATE PROC dbo.extract_statement
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @name sysname, @is_encrypted bit;
 	DECLARE @sql nvarchar(MAX) = N'USE [{TargetDatabase}];
@@ -46748,7 +46661,7 @@ CREATE PROC dbo.[extract_code_lines]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetModule = NULLIF(@TargetModule, N'');
 	SET @TargetLine = ISNULL(@TargetLine, -1);
@@ -46849,7 +46762,7 @@ RETURNS bit
 	--WITH RETURNS NULL ON NULL INPUT  -- note, this WORKS ... but... uh, busts functionality cuz we don't want NULL if empty, we want 1... 
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -46881,7 +46794,7 @@ CREATE PROC dbo.[refresh_code]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @Mode = ISNULL(NULLIF(@Mode, N''), N'VIEWS_AND_MODULES');
 
@@ -47005,7 +46918,7 @@ RETURNS sysname
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -47053,7 +46966,7 @@ RETURNS sysname
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -47094,7 +47007,7 @@ CREATE PROC dbo.[count_rows]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @targetObjectID int; 
@@ -47161,7 +47074,7 @@ CREATE PROC dbo.[dump_module_code]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	CREATE TABLE #matches (
 		[row_id] int IDENTITY(1,1) NOT NULL,
@@ -47394,7 +47307,7 @@ CREATE PROC dbo.[kill_blocking_processes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- Parameter Defaults / Validation:
@@ -48059,7 +47972,7 @@ CREATE PROC dbo.[kill_long_running_processes]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExecutionThresholdSeconds = ISNULL(@ExecutionThresholdSeconds, 70);
 	SET @ExcludeBackupsAndRestores = ISNULL(@ExcludeBackupsAndRestores, 1);
@@ -48533,7 +48446,7 @@ RETURNS table
 AS
     RETURN
 	
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SELECT 
 		number[position], 
@@ -48565,7 +48478,7 @@ CREATE PROC dbo.[aws3_verify_configuration]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @VerifyNuget = ISNULL(@VerifyNuget, 0);
 	SET @VerifyGalleryAccess = ISNULL(@VerifyGalleryAccess, 0);
@@ -48972,7 +48885,7 @@ CREATE PROC dbo.[aws3_install_modules]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @returnValue int;
 	DECLARE @commandResults xml;
@@ -49098,7 +49011,7 @@ CREATE PROC dbo.[aws3_initialize_profile]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	EXEC dbo.[verify_advanced_capabilities];
 
@@ -49186,7 +49099,7 @@ CREATE PROC dbo.[aws3_list_buckets]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @ExcludedBuckets = NULLIF(@ExcludedBuckets, N'');
 	SET @OrderBy = ISNULL(@OrderBy, N'NAME');
@@ -49389,7 +49302,7 @@ CREATE PROC dbo.[aws3_verify_bucket_write]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	EXEC dbo.[verify_advanced_capabilities];
 
@@ -49501,7 +49414,7 @@ CREATE PROC dbo.[idiom_for_batched_operation]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @WaitFor = NULLIF(@WaitFor, N'');
 	SET @StopIfTempTableExists = NULLIF(@StopIfTempTableExists, N'');
@@ -50048,7 +49961,7 @@ CREATE PROC dbo.[blueprint_for_batched_operation]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	------------------------------------------------------------------------------------------------------------------------------
 	-- Validate Inputs:
@@ -50737,7 +50650,7 @@ CREATE PROC dbo.[kill_resource_governor_connections]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TargetWorkgroups = ISNULL(NULLIF(@TargetWorkgroups, N''), N'{ALL}');
 	SET @TargetResourcePools = ISNULL(NULLIF(@TargetResourcePools, N''), N'{ALL}');
@@ -50943,7 +50856,7 @@ CREATE PROC dbo.[resource_governor_compute_metrics]
 AS
     SET NOCOUNT ON; 
 
-	--{{##COPYRIGHT}}
+	--[15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Mode = ISNULL(NULLIF(@Mode, N''), N'POOL_AND_WORKGROUP');
 	
@@ -51035,7 +50948,7 @@ AS
 
 	SET @Mode = ISNULL(NULLIF(@Mode, N''), N'READ_AND_WRITE');
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF UPPER(@Mode) IN (N'READ', N'READ_AND_WRITE') BEGIN
 		SELECT 
@@ -51101,7 +51014,7 @@ CREATE PROC dbo.[translate_cpu_counters]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @sourceObjectID int; 
@@ -51421,7 +51334,7 @@ CREATE PROC dbo.[translate_io_counters]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @SourceTable = NULLIF(@SourceTable, N'');
 	SET @TargetTable = NULLIF(@TargetTable, N'');
@@ -51792,7 +51705,7 @@ CREATE PROC dbo.[translate_memory_counters]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @normalizedName sysname; 
 	DECLARE @sourceObjectID int; 
@@ -51959,7 +51872,7 @@ CREATE PROC dbo.[report_cpu_and_sql_exception_percentages]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @CpuOverPercentageThreshold = NULLIF(@CpuOverPercentageThreshold, 0);
 	SET @PleUnderThreshold = NULLIF(@PleUnderThreshold, 0);
@@ -52108,7 +52021,7 @@ CREATE PROC dbo.[report_cpu_and_sql_threshold_exceptions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @CpuOverPercentageThreshold = NULLIF(@CpuOverPercentageThreshold, 0);
 	SET @PleUnderThreshold = NULLIF(@PleUnderThreshold, 0);
@@ -52260,7 +52173,7 @@ CREATE PROC dbo.[report_cpu_percent_of_percent_load]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @normalizedName sysname; 
 	DECLARE @targetObjectID int; 
@@ -52472,7 +52385,7 @@ CREATE PROC dbo.[report_io_percent_of_percent_load]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @TargetDisks = ISNULL(NULLIF(@TargetDisks, N''), N'{ALL}');
 
@@ -52927,7 +52840,7 @@ CREATE PROC dbo.[report_io_threshold_exceptions]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @TargetDisks = ISNULL(NULLIF(@TargetDisks, N''), N'{ALL}');
 
@@ -53132,7 +53045,7 @@ CREATE PROC dbo.[report_memory_percent_of_percent_load]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @Ple_GYR_Thresholds = ISNULL(NULLIF(@Ple_GYR_Thresholds, N''), N'6000, 2000, 1200');
 	SET @GransSizeGB_GYR_Thresholds = ISNULL(NULLIF(@GransSizeGB_GYR_Thresholds, N''), N'2, 4, 8');
@@ -53441,7 +53354,6 @@ GO
 
 -----------------------------------
 
-
 -----------------------------------
 USE [admindb];
 GO
@@ -53455,7 +53367,7 @@ CREATE PROC dbo.[report_trace_continuity]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	SET @SourceTable = NULLIF(@SourceTable, N'');
 
@@ -53613,20 +53525,19 @@ IF OBJECT_ID('dbo.list_synchronizing_databases','TF') IS NOT NULL
 	DROP FUNCTION dbo.list_synchronizing_databases;
 GO
 
-
 CREATE FUNCTION dbo.list_synchronizing_databases(
 	@IgnoredDatabases			nvarchar(MAX)		= NULL, 
 	@ExcludeSecondaries			bit					= 0
 )
 RETURNS @synchronizingDatabases table ( 
-	server_name sysname, 
-	sync_type sysname,
+	[server_name] sysname, 
+	[sync_type] sysname,
 	[database_name] sysname, 
 	[role] sysname
 ) 
 AS 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
-
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
+	 
 	BEGIN;
 
 		DECLARE @localServerName sysname = @@SERVERNAME;
@@ -53634,7 +53545,11 @@ AS
 		-- Mirrored DBs:
 		INSERT INTO @synchronizingDatabases (server_name, sync_type, [database_name], [role])
 		SELECT @localServerName [server_name], N'MIRRORED' sync_type, d.[name] [database_name], m.[mirroring_role_desc] FROM sys.databases d INNER JOIN sys.database_mirroring m ON d.database_id = m.database_id WHERE m.mirroring_guid IS NOT NULL;
-		
+
+		-- AG'd DBs (2012 + only):
+		INSERT INTO @synchronizingDatabases (server_name, sync_type, [database_name], [role])
+		SELECT @localServerName [server_name], N'AG' [sync_type], d.[name] [database_name], hars.role_desc FROM sys.databases d INNER JOIN sys.dm_hadr_availability_replica_states hars ON d.replica_id = hars.replica_id;
+
 		IF @ExcludeSecondaries = 1 BEGIN 
 			DELETE FROM @synchronizingDatabases WHERE [sync_type] = N'AG' AND [role] = N'SECONDARY';
 			DELETE FROM @synchronizingDatabases WHERE [sync_type] = N'MIRRORED' AND [role] = N'MIRROR';
@@ -53648,50 +53563,6 @@ AS
 	END;
 GO
 
-
-DECLARE @list_synchronizing_databases nvarchar(MAX) = N'
-ALTER FUNCTION dbo.list_synchronizing_databases(
-	@IgnoredDatabases			nvarchar(MAX)		= NULL, 
-	@ExcludeSecondaries			bit					= 0
-)
-RETURNS @synchronizingDatabases table ( 
-	server_name sysname, 
-	sync_type sysname,
-	[database_name] sysname, 
-	[role] sysname
-) 
-AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
-	 
-	BEGIN;
-
-		DECLARE @localServerName sysname = @@SERVERNAME;
-
-		-- Mirrored DBs:
-		INSERT INTO @synchronizingDatabases (server_name, sync_type, [database_name], [role])
-		SELECT @localServerName [server_name], N''MIRRORED'' sync_type, d.[name] [database_name], m.[mirroring_role_desc] FROM sys.databases d INNER JOIN sys.database_mirroring m ON d.database_id = m.database_id WHERE m.mirroring_guid IS NOT NULL;
-
-		-- AG''d DBs (2012 + only):
-		INSERT INTO @synchronizingDatabases (server_name, sync_type, [database_name], [role])
-		SELECT @localServerName [server_name], N''AG'' [sync_type], d.[name] [database_name], hars.role_desc FROM sys.databases d INNER JOIN sys.dm_hadr_availability_replica_states hars ON d.replica_id = hars.replica_id;
-
-		IF @ExcludeSecondaries = 1 BEGIN 
-			DELETE FROM @synchronizingDatabases WHERE [sync_type] = N''AG'' AND [role] = N''SECONDARY'';
-			DELETE FROM @synchronizingDatabases WHERE [sync_type] = N''MIRRORED'' AND [role] = N''MIRROR'';
-		END;
-
-		IF NULLIF(@IgnoredDatabases, N'''') IS NOT NULL BEGIN
-			DELETE FROM @synchronizingDatabases WHERE [database_name] IN (SELECT [result] FROM dbo.[split_string](@IgnoredDatabases, N'','', 1));
-		END;
-
-		RETURN;
-	END;
-
- ';
-
-IF (SELECT dbo.get_engine_version())> 10.5  
-	EXEC sp_executesql @list_synchronizing_databases;
-
 -----------------------------------
 USE [admindb];
 GO 
@@ -53703,7 +53574,7 @@ GO
 CREATE FUNCTION dbo.is_primary_server()
 RETURNS bit
 AS 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	BEGIN
 		DECLARE @output bit = 0;
@@ -53735,11 +53606,12 @@ IF OBJECT_ID('dbo.is_primary_database','FN') IS NOT NULL
 	DROP FUNCTION dbo.is_primary_database;
 GO
 
+--##NOTE: Conditional BUILD... 
 
 CREATE FUNCTION dbo.is_primary_database(@DatabaseName sysname)
 RETURNS bit
 AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	BEGIN 
 		DECLARE @description sysname;
@@ -53755,33 +53627,7 @@ AS
 		IF @description = 'PRINCIPAL'
 			RETURN 1;
 
-		-- if no matches, return 0
-		RETURN 0;
-	END;
-GO
-
-
-DECLARE @is_primary_database nvarchar(MAX) = N'
-ALTER FUNCTION dbo.is_primary_database(@DatabaseName sysname)
-RETURNS bit
-AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
-
-	BEGIN 
-		DECLARE @description sysname;
-				
-		-- Check for Mirrored Status First: 
-		SELECT 
-			@description = mirroring_role_desc
-		FROM 
-			sys.database_mirroring 
-		WHERE
-			database_id = DB_ID(@DatabaseName);
-	
-		IF @description = ''PRINCIPAL''
-			RETURN 1;
-
-		-- Check for AG''''d state:
+		-- Check for AG''d state:
 		SELECT 
 			@description = 	hars.role_desc
 		FROM 
@@ -53790,17 +53636,13 @@ AS
 		WHERE 
 			d.database_id = DB_ID(@DatabaseName);
 	
-		IF @description = ''PRIMARY''
+		IF @description = 'PRIMARY'
 			RETURN 1;
 	
 		-- if no matches, return 0
 		RETURN 0;
 	END;
-
- ';
-
-IF (SELECT dbo.get_engine_version())> 10.5  
-	EXEC sp_executesql @is_primary_database;
+GO
 
 -----------------------------------
 USE [admindb];
@@ -53815,7 +53657,7 @@ RETURNS sysname
 	WITH RETURNS NULL ON NULL INPUT
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
@@ -53849,7 +53691,7 @@ CREATE PROC dbo.compare_jobs
 AS
 	SET NOCOUNT ON; 
 	
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @localServerName sysname = @@SERVERNAME;
 	DECLARE @remoteServerName sysname; 
@@ -54339,7 +54181,7 @@ CREATE PROC dbo.[process_synchronization_status]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @serverName sysname = @@SERVERNAME;
 	DECLARE @username sysname;
@@ -54836,7 +54678,7 @@ CREATE PROC dbo.[process_synchronization_server_start]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	IF @PrintOnly = 0 
 		WAITFOR DELAY '00:00:05.00'; /* nah. really. let things settle down a bit before conducting an analysis... */
@@ -55036,7 +54878,7 @@ CREATE PROC dbo.verify_job_states
 AS 
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF @PrintOnly = 0 BEGIN -- if we're not running a 'manual' execution - make sure we have all parameters:
 		-- Operator Checks:
@@ -55239,7 +55081,7 @@ CREATE PROC dbo.[populate_trace_flags]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	TRUNCATE TABLE dbo.[server_trace_flags];
 
@@ -55285,7 +55127,7 @@ CREATE PROC dbo.[verify_partner]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @output nvarchar(MAX);
 
@@ -55335,7 +55177,7 @@ CREATE PROC [dbo].[verify_job_synchronization]
 AS 
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @IgnoredJobs = NULLIF(@IgnoredJobs, N'');
 	SET @JobCategoryMapping = NULLIF(@JobCategoryMapping, N'');
@@ -56100,7 +55942,7 @@ CREATE PROC dbo.verify_server_synchronization
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-----------------------------------------------------------------------------
 	IF (SELECT dbo.[is_primary_server]()) = 0 BEGIN
@@ -57355,7 +57197,7 @@ CREATE PROC dbo.verify_data_synchronization
 AS
 	SET NOCOUNT ON;
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	----------------------------------------------
 	-- Determine which server to run checks on. 
@@ -57989,7 +57831,7 @@ CREATE PROC dbo.[add_synchronization_partner]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	SET @ServerNames = NULLIF(@ServerNames, N'');
 
@@ -58161,7 +58003,7 @@ CREATE PROC dbo.[add_failover_processing]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     DECLARE @errorMessage nvarchar(MAX);
 
@@ -58327,7 +58169,7 @@ CREATE PROC dbo.[create_sync_check_jobs]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	-- TODO: validate inputs... 
 
@@ -58688,7 +58530,7 @@ CREATE PROC dbo.[verify_synchronization_setup]
 AS
     SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
     CREATE TABLE #Errors (
 	    ErrorId int IDENTITY(1,1) NOT NULL, 
@@ -59014,15 +58856,15 @@ RETURNS @nonaccessibleDatabases table (
 )
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     BEGIN; 
     	
 		-- SINGLE_USER dbs (potential vNEXT option: look into excluding based on @@SPID vs currently owning spid?)
 		INSERT INTO @nonaccessibleDatabases ([database_id],[database_name],[status], [owner_spid])
-		SELECT d.database_id, d.[name], N'SINGLE_USER' [status], s.[spid]
+		SELECT d.database_id, d.[name], N'SINGLE_USER' [status], s.[session_id]
 		FROM sys.databases d 
-		LEFT OUTER JOIN sys.[sysprocesses] s ON d.[database_id] = s.[dbid]
+		LEFT OUTER JOIN sys.[dm_exec_sessions] s ON d.[database_id] = s.[database_id] 
 		WHERE d.user_access_desc = N'SINGLE_USER';
 
 		-- restoring/recovering and non-ONLINE databases:
@@ -59055,62 +58897,6 @@ AS
     END;
 GO
 
-
-DECLARE @list_nonaccessible_databases nvarchar(MAX) = N'
-ALTER FUNCTION dbo.[list_nonaccessible_databases] ()
-RETURNS @nonaccessibleDatabases table ( 
-	database_id int NOT NULL, 
-	[database_name] sysname NOT NULL, 
-	[status] sysname NOT NULL, 
-	[owner_spid] int NULL
-)
-AS
-    
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
-    
-    BEGIN; 
-    	
-		-- SINGLE_USER dbs (potential vNEXT option: look into excluding based on @@SPID vs currently owning spid?)
-		INSERT INTO @nonaccessibleDatabases ([database_id],[database_name],[status], [owner_spid])
-		SELECT d.database_id, d.[name], N''SINGLE_USER'' [status], s.[session_id]
-		FROM sys.databases d 
-		LEFT OUTER JOIN sys.[dm_exec_sessions] s ON d.[database_id] = s.[database_id] 
-		WHERE d.user_access_desc = N''SINGLE_USER'';
-
-		-- restoring/recovering and non-ONLINE databases:
-    	INSERT INTO @nonaccessibleDatabases ([database_id],[database_name],[status])
-		SELECT database_id, [name], state_desc 
-		FROM sys.databases WHERE [state_desc] <> N''ONLINE'';
-
-		-- AG/Mirroring secondaries:
-		WITH synchronized AS ( 
-			SELECT 
-				[database_name],
-				[sync_type] + N'' - '' + [role] [status]
-			FROM 
-				admindb.dbo.list_synchronizing_databases(NULL, 0)
-			WHERE 
-				[role] = N''SECONDARY''
-		)
-
-		INSERT INTO @nonaccessibleDatabases ([database_id],[database_name],[status])
-		SELECT 
-			d.database_id,
-			s.[database_name], 
-			s.[status]
-		FROM 
-			synchronized s 
-			INNER JOIN sys.databases d ON s.[database_name] = d.[name]
-    	
-    	RETURN;
-    
-    END;
-
- ';
-
-IF (SELECT dbo.get_engine_version())> 10.5  
-	EXEC sp_executesql @list_nonaccessible_databases;
-
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 -- Shreds:
 ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -59127,7 +58913,7 @@ CREATE FUNCTION dbo.[log_events_data] (@events xml)
 RETURNS table
 	AS RETURN 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	WITH core AS ( 
 		SELECT
@@ -59163,7 +58949,7 @@ CREATE FUNCTION dbo.[directory_sizing_data] (@directories xml)
 RETURNS table
     AS RETURN 
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
   
 	WITH core AS ( 
 		SELECT 
@@ -59200,7 +58986,7 @@ CREATE FUNCTION dbo.[system_disks_data] (@disks xml)
 RETURNS table
     AS RETURN 
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
   
 	WITH core AS ( 
 		SELECT 
@@ -59237,7 +59023,7 @@ GO
 CREATE FUNCTION dbo.[killed_processes_data] ()
 RETURNS table
 AS
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
     
     RETURN
     WITH core AS ( 
@@ -59316,7 +59102,7 @@ CREATE FUNCTION dbo.[killed_blocking_processes_data]()
 RETURNS table
 AS
     
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	RETURN
 	WITH core AS ( 
 
@@ -59395,25 +59181,14 @@ IF OBJECT_ID('dbo.generate_audit_signature','P') IS NOT NULL
 	DROP PROC dbo.generate_audit_signature;
 GO
 
-
 CREATE PROC dbo.generate_audit_signature 
-	@AuditName					sysname, 
-	@IncludeGuidInHash			bit			= 1, 
-	@AuditSignature				bigint		= -1 OUTPUT
-AS
-	
-	RAISERROR('Sorry. The S4 stored procedure dbo.generate_audit_signature is NOT supported on SQL Server 2008/2008R2 instances.', 16, 1);
-	RETURN -100;
-GO
-
-DECLARE @generate_audit_signature nvarchar(MAX) = N'ALTER PROC dbo.generate_audit_signature 
 	@AuditName					sysname, 
 	@IncludeGuidInHash			bit			= 1, 
 	@AuditSignature				bigint		= -1 OUTPUT
 AS
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	DECLARE @errorMessage nvarchar(MAX);
 	DECLARE @hash int = 0;
@@ -59427,7 +59202,7 @@ AS
 		[name] = @AuditName;
 
 	IF @auditID IS NULL BEGIN 
-		SET @errorMessage = N''Specified Server Audit Name: ['' + @AuditName + N''] does NOT exist. Please check your input and try again.'';
+		SET @errorMessage = N'Specified Server Audit Name: [' + @AuditName + N'] does NOT exist. Please check your input and try again.';
 		RAISERROR(@errorMessage, 16, 1);
 		RETURN -1;
 	END;
@@ -59445,7 +59220,7 @@ AS
 	VALUES (@hash);
 
 	-- hash storage details (if file log storage is used):
-	IF EXISTS (SELECT NULL FROM sys.[server_audits] WHERE [name] = @AuditName AND [type] = ''FL'') BEGIN
+	IF EXISTS (SELECT NULL FROM sys.[server_audits] WHERE [name] = @AuditName AND [type] = 'FL') BEGIN
 		SELECT 
 			@hash = CHECKSUM(max_file_size, max_files, reserve_disk_space, log_file_path) 
 		FROM 
@@ -59463,11 +59238,7 @@ AS
 		SELECT @AuditSignature = SUM(hash) FROM @hashes;
 
 	RETURN 0;
-
- ';
-
-IF (SELECT dbo.get_engine_version())> 10.5 
-	EXEC sp_executesql @generate_audit_signature;
+GO
 
 -----------------------------------
 USE [admindb];
@@ -59485,7 +59256,7 @@ CREATE PROC dbo.generate_specification_signature
 AS
 	SET NOCOUNT ON; 
 	
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 	
 	DECLARE @errorMessage nvarchar(MAX);
 	DECLARE @specificationScope sysname;
@@ -59640,7 +59411,6 @@ AS
 	RETURN 0;
 GO
 
-
 -----------------------------------
 USE [admindb];
 GO
@@ -59662,7 +59432,7 @@ CREATE PROC dbo.verify_audit_configuration
 AS 
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF UPPER(@ExpectedEnabledState) NOT IN (N'ON', N'OFF') BEGIN
 		RAISERROR('Allowed values for @ExpectedEnabledState are ''ON'' or ''OFF'' - no other values are allowed.', 16, 1);
@@ -59780,7 +59550,7 @@ CREATE PROC dbo.verify_specification_configuration
 AS	
 	SET NOCOUNT ON; 
 
-	-- [v14.8.5641.4] - License, Code, & Docs: https://github.com/overachiever-productions/s4/ 
+	-- [15.0.5676.1] - License, Code, & Docs: https://github.com/overachiever-productions/s4/
 
 	IF UPPER(@ExpectedEnabledState) NOT IN (N'ON', N'OFF') BEGIN
 		RAISERROR('Allowed values for @ExpectedEnabledState are ''ON'' or ''OFF'' - no other values are allowed.', 16, 1);
@@ -59924,8 +59694,8 @@ GO
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- 5. Update version_history with details about current version (i.e., if we got this far, the deployment is successful). 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-DECLARE @CurrentVersion varchar(20) = N'14.8.5641.4';
-DECLARE @VersionDescription nvarchar(200) = N'Major changes and improvements to tempdb diagnostics + addition of dbo.zombie_transactions.';
+DECLARE @CurrentVersion varchar(20) = N'15.0.5676.1';
+DECLARE @VersionDescription nvarchar(200) = N'Now BUILD-ing with tsmake; Additional Security Diagnostics.';
 DECLARE @InstallType nvarchar(20) = N'Install. ';
 
 IF EXISTS (SELECT NULL FROM dbo.[version_history] WHERE CAST(LEFT(version_number, 3) AS decimal(3,1)) >= 4)
