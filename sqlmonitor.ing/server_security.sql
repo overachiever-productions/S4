@@ -66,6 +66,17 @@ AS
 	VALUES(N'security.services.escalated_service_accounts', ISNULL(@nodeData, N'<services_running_escalated />'));
 
 	/*---------------------------------------------------------------------------------------------------------------------------------------------------
+	-- Failed Logins NOT audited:
+	---------------------------------------------------------------------------------------------------------------------------------------------------*/
+	DECLARE @level int;
+	EXEC master.dbo.xp_instance_regread N'HKEY_LOCAL_MACHINE', N'Software\Microsoft\MSSQLServer\MSSQLServer', N'AuditLevel', @level OUTPUT;
+
+	IF @level IS NULL OR @level < 2 BEGIN
+		INSERT INTO [#keyed] ([key], [data])
+		VALUES(N'security.logs.failed_logins_not_audited', N'<current_audit_level>' + CAST(ISNULL(@level, -1) AS sysname) + N'</current_audit_level>');
+	END;
+
+	/*---------------------------------------------------------------------------------------------------------------------------------------------------
 	-- NTLM Detected:
 	---------------------------------------------------------------------------------------------------------------------------------------------------*/
 	-- NTLM (Retirement) Detection:
