@@ -2,6 +2,27 @@
 
 # Change Log
 
+## [15.0] - 2026-12-29
+Now BUILD-ing with tsmake; Additional Security Diagnostics.
+
+### Fixed
+- Corrected issue with deployment of v14.8 NOT being idempotent (due to bone-headed bug).
+- MINOR bug-fixes for **some** formatting problems for output of `dbo.aggregated_errorlog`.
+
+### Added
+- New diagnostic to identify security issues in the form of `dbo.guest_accessible_databases`.
+- Addition of `dbo.server_network_details` - to provide high-level (primarily security/endpoint) perimeter and endpoint configuration details. 
+- `dbo.database_details` now lists current db_compat <> server-level-max-compat as a smell. 
+- `dbo.database_details` now lists disabled IXes and DISABLED PAGE|ROW Locks as a smell. Similar identification/logic added to `dbo.table_details` (renamed from `dbo.table_sizes`).
+- Initial (and rudimentary) support for S3 and B2 backups to support explicit HTTPS Proxy configurations - for increased control/inspection of backups egress. 
+- `dbo.aggregated_errorlog` now supports a full-blown `@messages` parameter - allowing for filters (capture-only) and exclusions (exclude from capture) wildcards/strings for improved troubleshooting.
+
+### Changed
+- Moved BUILD process to tsmake (vs using 1-off .exe) - including full rewrite DIRECTIVEs and TOKENs. Removal of older (no longer supported) CONDITIONAL build directives.
+- `dbo.table_sizes` has been renamed to `dbo.table_details` (as it reports much more than 'just' sizing info).
+- Switched `@serialized_output xml` output/parameter for multiple diagnostic sprocs to emit 'attribute-centric' XML (instead of element-focused/heavy).
+- `dbo.aggregated_errorlog` now supports INITIAL string-aggregration/consolidation - along with removal of KNOWN/VALIDATED 'noise' event-entries. 
+
 ## [14.8] - 2026-11-24
 Major changes and improvements to tempdb diagnostics + addition of dbo.zombie_transactions.
 
