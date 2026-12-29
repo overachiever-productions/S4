@@ -781,6 +781,9 @@ GO
 --##FILE: ~\S4 Diagnostics\Connections\leaked_connections.sql
 
 -----------------------------------
+--##FILE: ~\S4 Diagnostics\Connections\server_network_details.sql
+
+-----------------------------------
 --##FILE: ~\S4 Diagnostics\Connections\thesevensets_server_useroptions.sql
 
 -----------------------------------
@@ -839,6 +842,9 @@ GO
 
 -----------------------------------
 --##FILE: ~\S4 Diagnostics\Security\escalated_server_permissions.sql
+
+-----------------------------------
+--##FILE: ~\S4 Diagnostics\Security\guest_accessible_databases.sql
 
 -----------------------------------
 --##FILE: ~\S4 Diagnostics\Security\list_sysadmins_and_owners.sql
