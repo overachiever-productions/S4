@@ -215,6 +215,7 @@ DECLARE @olderObjects xml = CONVERT(xml, N'
 	<entry schema="dbo" name="translate_io_perfcounters" type="P" comment="v14.5 refactoring. (removed ''perf'' from name)." />
 	<entry schema="dbo" name="print_long_string" type="P" comment="v14.7 refactoring. (removed ''_long_'' from name)." />
 	<entry schema="dbo" name="table_sizes" type="P" comment="v15.0 refactoring (no longer ''sizes'' it''s ... details)." />
+	<entry schema="dbo" name="monitor_transaction_durations" type="P" comment="Formally removed for v15.0." />
 </list>');
 
 EXEC dbo.drop_obsolete_objects @olderObjects, N'admindb';
@@ -930,9 +931,6 @@ GO
 
 -----------------------------------
 --##FILE: ~\S4 Monitoring\process_alerts.sql
-
------------------------------------
---##FILE: ~\S4 Monitoring\monitor_transaction_durations.sql
 
 -----------------------------------
 --##FILE: ~\S4 Monitoring\verify_cpu_thresholds.sql
