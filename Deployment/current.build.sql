@@ -779,6 +779,9 @@ GO
 --##FILE: ~\S4 Diagnostics\server_configuration.sql
 
 -----------------------------------
+--##FILE: ~\S4 Diagnostics\server_services.sql
+
+-----------------------------------
 --##FILE: ~\S4 Diagnostics\Connections\leaked_connections.sql
 
 -----------------------------------
